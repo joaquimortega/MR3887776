@@ -17,7 +17,7 @@ scripts/check_constants.sh
 scripts/run_comparator.sh
 ```
 
-The third command is a quick comparison of the constants of the two files. The last one runs all the theorems together (12 GB of memory, about 7 minutes). `scripts/KernelProfile.lean` finds the proofs that are expensive for the kernel.
+The third command is a quick comparison of the constants of the two files. The last one runs all the theorems together (about 4 minutes; memory cap 12 GB, peak 2.3 GB in the last run). `scripts/KernelProfile.lean` finds the proofs that are expensive for the kernel.
 `lake comparator` needs `bubblewrap`; the wrapper `scripts/bwrap-pkgs` is only needed when `.lake/packages` has symbolic links to directories outside the project.
 
 **What is not in the list.** The lemmas on which the main theorems rest: the general theory of `Frames.lean` except Lemma 2.3, the changes of level for one generation (`exists_riesz_shift`, `exists_frame_shift`), the transport estimates with uniform constants, and the potentials of `Weight.lean`. They are checked by Lean with the rest of the project.
