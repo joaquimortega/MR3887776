@@ -20,8 +20,8 @@ The traces are computed in the orthonormal basis, with the matrix `∫ h conj(b�
 multiplication by the symbol `h`. All double integrals are finite sums of products of simple
 integrals, so no Fubini theorem and no σ-finiteness are used.
 
-NOTEBOOK: in infinite dimension the separate traces in the proof of Proposition 3.4 can be
-infinite.
+In infinite dimension the separate traces in the proof of Proposition 3.4 can be infinite (see
+`NOTEBOOK.md`).
 -/
 
 public section
@@ -44,7 +44,7 @@ variable {X : Type*} [MeasurableSpace X] {σ : Measure X}
 variable {H : Submodule ℂ (Lp ℂ 2 σ)} [FiniteDimensional ℂ H] {ι : Type*} [Fintype ι]
 
 /-- The matrix coefficients of the Toeplitz operator: `⟨v, T_f g⟩ = ∫ conj v f g`. -/
-private theorem inner_toeplitz {H : Submodule ℂ (Lp ℂ 2 σ)} [H.HasOrthogonalProjection]
+theorem inner_toeplitz {H : Submodule ℂ (Lp ℂ 2 σ)} [H.HasOrthogonalProjection]
     {f : X → ℂ} (hf : MemLp f ∞ σ) (v g : H) :
     inner ℂ v (toeplitz H hf g) =
       ∫ y, f y * (conj ((v : Lp ℂ 2 σ) y) * (g : Lp ℂ 2 σ) y) ∂σ := by
@@ -113,6 +113,7 @@ private noncomputable def symbolMatrix (b : OrthonormalBasis ι ℂ H) (h : X �
   ∫ y, h y * (conj ((b i : Lp ℂ 2 σ) y) * (b j : Lp ℂ 2 σ) y) ∂σ
 
 omit [FiniteDimensional ℂ H] in
+/-- The matrix of the symbol `1` is the identity. -/
 private theorem symbolMatrix_one [DecidableEq ι] (b : OrthonormalBasis ι ℂ H) (i j : ι) :
     symbolMatrix b (fun _ ↦ 1) i j = if i = j then 1 else 0 := by
   rw [← b.inner_eq_ite, Submodule.coe_inner, L2.inner_def]
@@ -120,6 +121,7 @@ private theorem symbolMatrix_one [DecidableEq ι] (b : OrthonormalBasis ι ℂ H
   simp only [one_mul, RCLike.inner_apply, mul_comm]
 
 omit [FiniteDimensional ℂ H] in
+/-- The matrix of the conjugate symbol is the adjoint matrix. -/
 private theorem symbolMatrix_conj (b : OrthonormalBasis ι ℂ H) (h : X → ℂ) (i j : ι) :
     symbolMatrix b (fun x ↦ conj (h x)) i j = conj (symbolMatrix b h j i) := by
   rw [symbolMatrix, symbolMatrix, ← integral_conj]

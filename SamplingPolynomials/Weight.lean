@@ -15,11 +15,7 @@ public import AnalysisToolkit.Complex.Wirtinger.Laplacian
 Tools for the sufficiency of the density conditions (last paragraph of Section 2.1): sums of
 truncated logarithms of the chordal distance, their Laplacian, and a smooth function with given
 values at separated points. See `blueprint/J_sufficiency.md`. The radial profile (`bump`,
-`exists_profile`) is in `SamplingPolynomials.WeightProfile`.
-
-## Implementation notes
-
-* The cut-off of the blueprint is `χ(x) = smoothTransition (4 (1 - x) / 3)`.
+`exists_profile`) and the cut-off (`cutoff`) are in `SamplingPolynomials.WeightProfile`.
 -/
 
 public section
@@ -31,10 +27,6 @@ namespace SamplingPolynomials
 
 /-! ## The Laplacian on the sphere -/
 
-
-private lemma chord_sq_eq (z w : ℂ) :
-    chord z w ^ 2 = ‖z - w‖ ^ 2 / ((1 + ‖z‖ ^ 2) * (1 + ‖w‖ ^ 2)) := by
-  rw [chord, div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
 
 /-- `∂∂̄` of `h (s / (1 + s))` with `s = |z|²`: the case of the pole at the origin. -/
 private lemma ddbar_radial {h : ℝ → ℝ} {y : ℂ}
@@ -159,7 +151,8 @@ theorem ddbar_log_one_add_norm_sq (z : ℂ) :
   ring
 
 
-private lemma contDiff_chord_sq (w : ℂ) : ContDiff ℝ (⊤ : ℕ∞) fun x ↦ chord x w ^ 2 := by
+/-- The square of the chordal distance to a point is smooth. -/
+theorem contDiff_chord_sq (w : ℂ) : ContDiff ℝ (⊤ : ℕ∞) fun x ↦ chord x w ^ 2 := by
   simp only [chord_sq_eq]
   have h1 : ContDiff ℝ (⊤ : ℕ∞) fun x : ℂ ↦ ‖x - w‖ ^ 2 :=
     (contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)
@@ -228,10 +221,7 @@ theorem exists_potential {a σ : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 
 /-! ## Separated points -/
 
 
-private lemma measurableSet_chordDisc (z : ℂ) (ρ : ℝ) : MeasurableSet (chordDisc z ρ) :=
-  measurableSet_lt (continuous_chord.comp (continuous_id.prodMk continuous_const)).measurable
-    measurable_const
-
+/-- `S(D(z, ρ)) ≤ ρ²` for every radius `ρ ≥ 0`. -/
 private lemma sphereMeasure_real_chordDisc_le (z : ℂ) {ρ : ℝ} (h0 : 0 ≤ ρ) :
     sphereMeasure.real (chordDisc z ρ) ≤ ρ ^ 2 := by
   rcases le_total ρ 1 with h1 | h1
@@ -304,48 +294,49 @@ theorem card_disc_le {n : ℕ} (hn : 1 ≤ n) {Λ : Finset ℂ} {ε T : ℝ} (h�
   exact le_of_mul_le_mul_right hmain (pow_pos hr0 2)
 
 
-/-- The cut-off `χ`: smooth, equal to `1` on `(-∞, 1/4]` and to `0` on `[1, ∞)`. -/
-private noncomputable def cutoff (x : ℝ) : ℝ := Real.smoothTransition ((1 - x) * (4 / 3))
+/-- The potential is bounded away from the points. -/
+theorem potential_le_of_far {n : ℕ} (hn : 1 ≤ n) {Λ : Finset ℂ} {ε R : ℝ} (hε : 0 < ε)
+    (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → ε / √n ≤ chord z w) {z : ℂ}
+    (hfar : ∀ w ∈ Λ, ε / (4 * √n) ≤ chord z w) {v : ℝ}
+    (hv : v ≤ ∑ w ∈ Λ with chord z w ^ 2 < R ^ 2 / n,
+      Real.log (2 * (R ^ 2 / n) / chord z w ^ 2)) (hR : 0 < R) :
+    v ≤ (2 * R / ε + 1) ^ 2 * max 0 (Real.log (32 * R ^ 2 / ε ^ 2)) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hK := card_disc_le hn (T := R ^ 2) hε (sq_nonneg _) hs z
+  rw [Real.sqrt_sq hR.le] at hK
+  refine hv.trans ((Finset.sum_le_card_nsmul _ _ (max 0 (Real.log (32 * R ^ 2 / ε ^ 2)))
+    fun w hw ↦ ?_).trans ?_)
+  · rw [Finset.mem_filter] at hw
+    have h1 : ε ^ 2 / (16 * n) ≤ chord z w ^ 2 := by
+      have := pow_le_pow_left₀ (by positivity) (hfar w hw.1) 2
+      rw [div_pow, mul_pow, Real.sq_sqrt hn0.le] at this
+      norm_num at this
+      exact this
+    have h2 : 0 < chord z w ^ 2 := lt_of_lt_of_le (by positivity) h1
+    refine le_max_of_le_right (Real.log_le_log (by positivity) ?_)
+    rw [div_le_iff₀ h2]
+    calc 2 * (R ^ 2 / n) = 32 * R ^ 2 / ε ^ 2 * (ε ^ 2 / (16 * n)) := by field_simp; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (by positivity)
+  · rw [nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right hK (le_max_left _ _)
 
-private lemma contDiff_cutoff : ContDiff ℝ (⊤ : ℕ∞) cutoff :=
-  Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).mul contDiff_const)
-
-private lemma cutoff_of_le {x : ℝ} (h : x ≤ 1 / 4) : cutoff x = 1 :=
-  Real.smoothTransition.one_of_one_le (by linarith)
-
-private lemma cutoff_of_ge {x : ℝ} (h : 1 ≤ x) : cutoff x = 0 :=
-  Real.smoothTransition.zero_of_nonpos (by linarith)
-
-private lemma abs_cutoff_le_one (x : ℝ) : |cutoff x| ≤ 1 :=
-  abs_le.2 ⟨(by linarith [Real.smoothTransition.nonneg ((1 - x) * (4 / 3))] :
-    -1 ≤ Real.smoothTransition ((1 - x) * (4 / 3))), Real.smoothTransition.le_one _⟩
-
-private lemma continuous_deriv_cutoff : Continuous (deriv cutoff) :=
-  contDiff_cutoff.continuous_deriv (WithTop.coe_le_coe.2 le_top)
-
-private lemma deriv_cutoff_of_lt {x : ℝ} (h : x < 1 / 4) : deriv cutoff x = 0 := by
-  have : cutoff =ᶠ[𝓝 x] fun _ ↦ 1 := by
-    filter_upwards [Iio_mem_nhds h] with y hy
-    exact cutoff_of_le (le_of_lt hy)
-  rw [this.deriv_eq, deriv_const]
-
-private lemma deriv_cutoff_of_ge {x : ℝ} (h : 1 ≤ x) : deriv cutoff x = 0 := by
-  have h1 : EqOn (deriv cutoff) 0 (Ioi 1) := fun y hy ↦ by
-    have : cutoff =ᶠ[𝓝 y] fun _ ↦ 0 := by
-      filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < y from hy)] with t ht
-      exact cutoff_of_ge (le_of_lt ht)
-    rw [this.deriv_eq, deriv_const, Pi.zero_apply]
-  exact h1.closure continuous_deriv_cutoff continuous_const (by rwa [closure_Ioi])
-
-private lemma exists_abs_deriv_cutoff_le : ∃ K : ℝ, ∀ x, |deriv cutoff x| ≤ K := by
-  obtain ⟨K, hK⟩ := (isCompact_Icc (a := (1 / 4 : ℝ)) (b := 1)).exists_bound_of_continuousOn
-    continuous_deriv_cutoff.continuousOn
-  refine ⟨max K 0, fun x ↦ ?_⟩
-  rcases lt_or_ge x (1 / 4) with h | h
-  · simp [deriv_cutoff_of_lt h]
-  rcases le_or_gt x 1 with h' | h'
-  · exact (hK x ⟨h, h'⟩).trans (le_max_left _ _)
-  · simp [deriv_cutoff_of_ge h'.le]
+/-- The derivative of the square of the chordal distance to a point. -/
+theorem hasFDerivAt_chord_sq (z w : ℂ) : HasFDerivAt (fun x ↦ chord x w ^ 2)
+    (‖z - w‖ ^ 2 • (-(((1 + ‖z‖ ^ 2) * (1 + ‖w‖ ^ 2)) ^ 2)⁻¹ •
+        ((1 + ‖w‖ ^ 2) • (2 • innerSL ℝ z))) +
+      ((1 + ‖z‖ ^ 2) * (1 + ‖w‖ ^ 2))⁻¹ •
+        (2 • (innerSL ℝ (z - w)).comp (ContinuousLinearMap.id ℝ ℂ))) z := by
+  have hB : (1 + ‖z‖ ^ 2) * (1 + ‖w‖ ^ 2) ≠ 0 := by positivity
+  have h1 : HasFDerivAt (fun x : ℂ ↦ ‖x - w‖ ^ 2)
+      (2 • (innerSL ℝ (z - w)).comp (ContinuousLinearMap.id ℝ ℂ)) z :=
+    ((hasFDerivAt_id z).sub_const w).norm_sq
+  have h2 : HasFDerivAt (fun x : ℂ ↦ (1 + ‖x‖ ^ 2) * (1 + ‖w‖ ^ 2))
+      ((1 + ‖w‖ ^ 2) • (2 • innerSL ℝ z)) z :=
+    ((hasStrictFDerivAt_norm_sq z).hasFDerivAt.const_add 1).mul_const _
+  refine (h1.mul ((hasDerivAt_inv hB).comp_hasFDerivAt z h2)).congr_of_eventuallyEq
+    (Eventually.of_forall fun x ↦ ?_)
+  change chord x w ^ 2 = ‖x - w‖ ^ 2 * ((1 + ‖x‖ ^ 2) * (1 + ‖w‖ ^ 2))⁻¹
+  rw [chord_sq_eq, div_eq_mul_inv]
 
 /-- `∂̄` of a real function composed with `d(·, w)²`. -/
 private lemma dbar_comp_chord_sq {φ : ℝ → ℝ} {z w : ℂ}
@@ -354,18 +345,7 @@ private lemma dbar_comp_chord_sq {φ : ℝ → ℝ} {z w : ℂ}
       ((z - w) * (1 + z * conj w) / (((1 + ‖z‖ ^ 2) ^ 2 * (1 + ‖w‖ ^ 2) : ℝ) : ℂ)) := by
   have hz : (1 : ℝ) + ‖z‖ ^ 2 ≠ 0 := by positivity
   have hw : (1 : ℝ) + ‖w‖ ^ 2 ≠ 0 := by positivity
-  have h1 : HasFDerivAt (fun x : ℂ ↦ ‖x - w‖ ^ 2)
-      (2 • (innerSL ℝ (z - w)).comp (ContinuousLinearMap.id ℝ ℂ)) z :=
-    ((hasFDerivAt_id z).sub_const w).norm_sq
-  have h2 : HasFDerivAt (fun x : ℂ ↦ (1 + ‖x‖ ^ 2) * (1 + ‖w‖ ^ 2))
-      ((1 + ‖w‖ ^ 2) • (2 • innerSL ℝ z)) z :=
-    ((hasStrictFDerivAt_norm_sq z).hasFDerivAt.const_add 1).mul_const _
-  have h3 := (hasDerivAt_inv (mul_ne_zero hz hw)).comp_hasFDerivAt z h2
-  have h4 := h1.mul h3
-  have h5 : HasFDerivAt (fun x ↦ chord x w ^ 2) _ z :=
-    h4.congr_of_eventuallyEq (Eventually.of_forall fun x ↦ by
-      change chord x w ^ 2 = ‖x - w‖ ^ 2 * ((1 + ‖x‖ ^ 2) * (1 + ‖w‖ ^ 2))⁻¹
-      rw [chord_sq_eq, div_eq_mul_inv])
+  have h5 := hasFDerivAt_chord_sq z w
   have h6 := Complex.ofRealCLM.hasFDerivAt.comp z (hφ.hasDerivAt.comp_hasFDerivAt z h5)
   have h7 : fderiv ℝ (fun x ↦ (φ (chord x w ^ 2) : ℂ)) z = _ := h6.fderiv
   have hzz : (1 : ℂ) + z * conj z ≠ 0 := by
@@ -382,7 +362,7 @@ private lemma dbar_comp_chord_sq {φ : ℝ → ℝ} {z w : ℂ}
   rw [dbar, h7]
   simp only [ContinuousLinearMap.comp_apply, _root_.add_apply, _root_.smul_apply,
     Complex.ofRealCLM_apply, innerSL_apply_apply, ContinuousLinearMap.id_apply, smul_eq_mul,
-    nsmul_eq_mul, Function.comp_apply]
+    nsmul_eq_mul]
   push_cast
   simp only [hsq, map_sub]
   linear_combination (norm := skip) ((deriv φ (chord z w ^ 2) : ℝ) : ℂ) *
@@ -392,6 +372,7 @@ private lemma dbar_comp_chord_sq {φ : ℝ → ℝ} {z w : ℂ}
   field_simp
   ring
 
+/-- `|1 + z w̄| ≤ N(z) N(w)`, the Cauchy–Schwarz inequality. -/
 private lemma norm_one_add_mul_conj_le (z w : ℂ) :
     ‖1 + z * conj w‖ ≤ √(1 + ‖z‖ ^ 2) * √(1 + ‖w‖ ^ 2) := by
   have h1 : 0 < √(1 + ‖z‖ ^ 2) * √(1 + ‖w‖ ^ 2) := by positivity
@@ -424,10 +405,12 @@ private lemma norm_dbar_chord_le (z w : ℂ) :
 private noncomputable def peak (n : ℕ) (w c z : ℂ) : ℂ :=
   c * (1 + z * conj w) ^ n / (((1 + ‖w‖ ^ 2) ^ n : ℝ) : ℂ)
 
+/-- The peak function is entire. -/
 private lemma differentiable_peak (n : ℕ) (w c : ℂ) : Differentiable ℂ (peak n w c) := by
   unfold peak
   fun_prop
 
+/-- The peak function has the value `c` at `w`. -/
 private lemma peak_self (n : ℕ) (w c : ℂ) : peak n w c w = c := by
   have h : (1 : ℂ) + w * conj w = ((1 + ‖w‖ ^ 2 : ℝ) : ℂ) := by
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
@@ -437,6 +420,7 @@ private lemma peak_self (n : ℕ) (w c : ℂ) : peak n w c w = c := by
     Complex.ofReal_ne_zero.2 (pow_ne_zero _ (by positivity))
   rw [peak, h, ← Complex.ofReal_pow, mul_div_cancel_right₀ _ h0]
 
+/-- The weighted modulus of the peak function is at most that of its value at `w`. -/
 private lemma norm_peak_sq_le (n : ℕ) (w c z : ℂ) :
     ‖peak n w c z‖ ^ 2 / (1 + ‖z‖ ^ 2) ^ n ≤ ‖c‖ ^ 2 / (1 + ‖w‖ ^ 2) ^ n := by
   have hz : (0 : ℝ) < 1 + ‖z‖ ^ 2 := by positivity
@@ -461,14 +445,17 @@ section Interpolant
 
 variable {n : ℕ} {r : ℝ} {Λ : Finset ℂ} {v : ℂ → ℂ}
 
+/-- The cut-off around `w` is smooth. -/
 private lemma contDiff_cutoff_chord (w : ℂ) :
     ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (cutoff (chord z w ^ 2 / r ^ 2) : ℂ) :=
   Complex.ofRealCLM.contDiff.comp (contDiff_cutoff.comp ((contDiff_chord_sq w).div_const _))
 
+/-- The interpolant is smooth. -/
 private lemma contDiff_interpolant : ContDiff ℝ (⊤ : ℕ∞) (interpolant n r Λ v) := by
   refine ContDiff.sum fun w _ ↦ (contDiff_cutoff_chord w).mul ?_
   exact ((differentiable_peak n w (v w)).contDiff (n := (⊤ : ℕ∞))).restrict_scalars ℝ
 
+/-- The cut-off around `w` vanishes outside the disc of radius `r`. -/
 private lemma cutoff_chord_of_le (hr : 0 < r) {z w : ℂ} (h : r ≤ chord z w) :
     cutoff (chord z w ^ 2 / r ^ 2) = 0 := by
   refine cutoff_of_ge ?_
@@ -483,6 +470,7 @@ private lemma interpolant_eq (hr : 0 < r) (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z �
   have : r ≤ chord z w := le_of_not_gt fun h' ↦ hne (eq_of_chord_lt hs hw hw₀ h' h)
   rw [cutoff_chord_of_le hr this, Complex.ofReal_zero, zero_mul]
 
+/-- Near a point of `Λ` the interpolant is its peak function. -/
 private lemma interpolant_eventuallyEq (hr : 0 < r)
     (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → 2 * r ≤ chord z w) {w₀ : ℂ} (hw₀ : w₀ ∈ Λ) :
     interpolant n r Λ v =ᶠ[𝓝 w₀] peak n w₀ (v w₀) := by
@@ -501,6 +489,7 @@ private lemma interpolant_eventuallyEq (hr : 0 < r)
     linarith
   rw [interpolant_eq hr hs hw₀ h2, cutoff_of_le h3, Complex.ofReal_one, one_mul]
 
+/-- The weighted modulus of the interpolant, disc by disc. -/
 private lemma norm_interpolant_sq_le (hr : 0 < r)
     (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → 2 * r ≤ chord z w) (z : ℂ) :
     ‖interpolant n r Λ v z‖ ^ 2 / (1 + ‖z‖ ^ 2) ^ n ≤
@@ -522,6 +511,7 @@ private lemma norm_interpolant_sq_le (hr : 0 < r)
     rw [this, norm_zero, zero_pow two_ne_zero, zero_div]
     exact Finset.sum_nonneg h0
 
+/-- The `∂̄` of the interpolant. -/
 private lemma dbar_interpolant (z : ℂ) : dbar (interpolant n r Λ v) z =
     ∑ w ∈ Λ, ((deriv cutoff (chord z w ^ 2 / r ^ 2) : ℝ) : ℂ) / (r ^ 2 : ℝ) *
       ((z - w) * (1 + z * conj w) / (((1 + ‖z‖ ^ 2) ^ 2 * (1 + ‖w‖ ^ 2) : ℝ) : ℂ)) *
@@ -565,6 +555,7 @@ private lemma exists_ring_of_dbar_ne_zero (hr : 0 < r) {z : ℂ}
   refine ⟨w, hw, ?_, (pow_lt_pow_iff_left₀ (chord_nonneg _ _) hr.le two_ne_zero).1 h3⟩
   exact (pow_le_pow_iff_left₀ (by positivity) (chord_nonneg _ _) two_ne_zero).1 (by linarith)
 
+/-- The weighted `∂̄` of the interpolant, disc by disc. -/
 private lemma norm_dbar_interpolant_sq_le (hr : 0 < r)
     (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → 2 * r ≤ chord z w) {K : ℝ}
     (hK : ∀ x, |deriv cutoff x| ≤ K) (z : ℂ) :

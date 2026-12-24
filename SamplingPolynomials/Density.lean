@@ -40,7 +40,8 @@ private theorem isInterpolatingAt_mono {C : ℝ} {n : ℕ} {Λ Λ' : Finset ℂ}
   simpa only [e1, e2] using h1
 
 /-- The estimate of the number of points in one disc (p. 381). -/
-private theorem card_disc_le {n : ℕ} {Λ : Finset ℂ} (hΛ : Λ.Nonempty) {z : ℂ} {r η δ W : ℝ}
+private theorem card_mul_le_of_transport {n : ℕ} {Λ : Finset ℂ} (hΛ : Λ.Nonempty) {z : ℂ}
+    {r η δ W : ℝ}
     (hr : 0 < r)
     (hη : 0 < η) (hδ : δ < 1) (hr1 : (1 + η) * r ≤ 1) (hW : 0 ≤ W) (hd : ∀ w ∈ Λ, chord w z < r)
     {β : Measure ℂ} [IsProbabilityMeasure β]
@@ -72,8 +73,7 @@ private theorem card_disc_le {n : ℕ} {Λ : Finset ℂ} (hΛ : Λ.Nonempty) {z 
     rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul, smul_eq_mul, ← mul_assoc,
       ENNReal.inv_mul_cancel hm0 (ENNReal.natCast_ne_top _), one_mul]
   set D := chordDisc z ((1 + η) * r) with hD
-  have hDm : MeasurableSet D :=
-    (isOpen_lt (continuous_chord.comp (.prodMk_left z)) continuous_const).measurableSet
+  have hDm : MeasurableSet D := measurableSet_chordDisc z _
   have e2 : ∫⁻ x, g x ∂β ≤ ENNReal.ofReal (η * r) * β D := by
     rw [← lintegral_indicator_const hDm]
     refine lintegral_mono fun x ↦ ?_
@@ -135,7 +135,7 @@ theorem proposition2_4_strict {Z : ℕ → Finset ℂ} (h : IsInterpolating Z) :
       exact mul_nonneg (by linarith) (by positivity)
     · obtain ⟨β, hβ, h3, h4⟩ := H n hnn₀ Λ h0
         (isInterpolatingAt_mono (h n (hn₀.trans hnn₀)) (Finset.filter_subset _ _))
-      have h5 := card_disc_le h0 hr (by positivity : 0 < δ / 8) hδ1 hr1 (by positivity)
+      have h5 := card_mul_le_of_transport h0 hr (by positivity : 0 < δ / 8) hδ1 hr1 (by positivity)
         (fun w hw ↦ (Finset.mem_filter.1 hw).2) h3 h4
       have h6 : C' / √n / (δ / 8 * (R / √n)) ≤ δ / 8 := by
         have : C' / √n / (δ / 8 * (R / √n)) = 8 * C' / (δ * R) := by field_simp
@@ -195,8 +195,7 @@ theorem exists_transport_of_discs {n : ℕ} (hn : 1 ≤ n) {Λ : Finset ℂ} (h�
       rw [show chordDisc z r = univ from eq_univ_of_forall fun w ↦ (chord_le_one w z).trans_lt h1,
         measure_univ]
   have hst : s ≠ ⊤ := by rw [← hs 0]; exact measure_ne_top _ _
-  have hD (z : ℂ) : MeasurableSet (chordDisc z r) :=
-    (isOpen_lt (continuous_chord.comp (.prodMk_left z)) continuous_const).measurableSet
+  have hD (z : ℂ) : MeasurableSet (chordDisc z r) := measurableSet_chordDisc z r
   have hm0 : (Λ.card : ℝ≥0∞) ≠ 0 := by simpa using hΛ.ne_empty
   have hmt : (Λ.card : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
   set c : ℝ≥0∞ := (Λ.card : ℝ≥0∞)⁻¹ * s⁻¹ with hc

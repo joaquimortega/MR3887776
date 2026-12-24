@@ -28,13 +28,17 @@ namespace SamplingPolynomials
 @[expose] noncomputable def coh (z w : ℂ) : ℂ :=
   (1 + z * conj w) / (√(1 + ‖z‖ ^ 2) * √(1 + ‖w‖ ^ 2) : ℝ)
 
+/-- `1 + |z|²` is positive. -/
 private lemma one_add_pos (z : ℂ) : 0 < 1 + ‖z‖ ^ 2 := by positivity
 
+/-- `√(1 + |z|²)` is positive. -/
 private lemma sqrt_pos' (z : ℂ) : 0 < √(1 + ‖z‖ ^ 2) := Real.sqrt_pos.2 (one_add_pos z)
 
+/-- `√(1 + |z|²)`, as a complex number, is not zero. -/
 private lemma sqrt_ne (z : ℂ) : ((√(1 + ‖z‖ ^ 2) : ℝ) : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.2 (sqrt_pos' z).ne'
 
+/-- `√(1 + |z|²)² = 1 + z z̄`. -/
 private lemma sqrt_mul_self' (z : ℂ) :
     ((√(1 + ‖z‖ ^ 2) : ℝ) : ℂ) * (√(1 + ‖z‖ ^ 2) : ℝ) = 1 + z * conj z := by
   rw [← Complex.ofReal_mul, Real.mul_self_sqrt (one_add_pos z).le, Complex.mul_conj,
@@ -87,6 +91,17 @@ theorem chord_nonneg (z w : ℂ) : 0 ≤ chord z w := by
 theorem chord_comm (z w : ℂ) : chord z w = chord w z := by
   rw [chord, chord, norm_sub_rev, mul_comm]
 
+/-- The square of the chordal distance. -/
+theorem chord_sq_eq (z w : ℂ) :
+    chord z w ^ 2 = ‖z - w‖ ^ 2 / ((1 + ‖z‖ ^ 2) * (1 + ‖w‖ ^ 2)) := by
+  rw [chord, div_pow, mul_pow, Real.sq_sqrt (one_add_pos z).le, Real.sq_sqrt (one_add_pos w).le]
+
+/-- The chordal distance is at most the euclidean one. -/
+theorem chord_le_norm (z w : ℂ) : chord z w ≤ ‖z - w‖ := by
+  have h : ∀ z : ℂ, 1 ≤ √(1 + ‖z‖ ^ 2) := fun z ↦
+    Real.one_le_sqrt.2 (le_add_of_nonneg_right (sq_nonneg _))
+  exact div_le_self (norm_nonneg _) (one_le_mul_of_one_le_of_one_le (h z) (h w))
+
 /-- The chordal distance is at most one. -/
 theorem chord_le_one (z w : ℂ) : chord z w ≤ 1 := by
   have := norm_coh_sq z w
@@ -102,6 +117,11 @@ theorem continuous_chord : Continuous fun p : ℂ × ℂ ↦ chord p.1 p.2 := by
   unfold chord
   exact Continuous.div (by fun_prop) (by fun_prop) fun p ↦
     (mul_pos (sqrt_pos' _) (sqrt_pos' _)).ne'
+
+/-- The discs of the chordal distance are measurable. -/
+theorem measurableSet_chordDisc (z : ℂ) (ρ : ℝ) : MeasurableSet (chordDisc z ρ) :=
+  measurableSet_lt (continuous_chord.comp (continuous_id.prodMk continuous_const)).measurable
+    measurable_const
 
 /-- The defect of multiplicativity of `coh`. -/
 theorem norm_coh_sub_mul (z u w : ℂ) :
@@ -180,17 +200,20 @@ theorem one_add_norm_mobius_sq {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) {
     ring
   rw [one_mul, this, h, one_mul]
 
+/-- The relation `‖a‖² + ‖b‖² = 1` written with conjugates. -/
+private lemma mul_conj_add {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
+    a * conj a + b * conj b = 1 := by
+  rw [Complex.mul_conj, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq]
+  exact_mod_cast h
+
 /-- The difference of two values of `T`. -/
 theorem mobius_sub_mobius {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) {z w : ℂ}
     (hz : -conj b * z + conj a ≠ 0) (hw : -conj b * w + conj a ≠ 0) :
     mobius a b z - mobius a b w =
       (z - w) / ((-conj b * z + conj a) * (-conj b * w + conj a)) := by
-  have h' : a * conj a + b * conj b = 1 := by
-    rw [Complex.mul_conj, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq]
-    exact_mod_cast h
   rw [mobius, mobius, div_sub_div _ _ hz hw]
   congr 1
-  linear_combination (z - w) * h'
+  linear_combination (z - w) * mul_conj_add h
 
 /-- The transformations `T` are isometries of the chordal distance. -/
 theorem chord_mobius {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) {z w : ℂ}
@@ -229,9 +252,11 @@ theorem exists_mobius_eq_zero (w : ℂ) :
     field_simp
     ring
 
+/-- The density of `dS` is measurable. -/
 private lemma measurable_density :
     Measurable fun z : ℂ ↦ ENNReal.ofReal (1 / (Real.pi * (1 + ‖z‖ ^ 2) ^ 2)) := by fun_prop
 
+/-- A nontrivial equation `p z + q = 0` has a null set of solutions. -/
 private lemma volume_zero_line {p q : ℂ} (h : p ≠ 0 ∨ q ≠ 0) :
     volume {z : ℂ | p * z + q = 0} = 0 := by
   refine Set.Subsingleton.measure_zero (fun z hz w hw ↦ ?_) _
@@ -242,14 +267,10 @@ private lemma volume_zero_line {p q : ℂ} (h : p ≠ 0 ∨ q ≠ 0) :
     exact absurd hz (h.resolve_left (not_not.2 hp))
   · exact sub_eq_zero.1 hp
 
+/-- The coefficients of a rotation do not both vanish. -/
 private lemma ne_or_ne {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : b ≠ 0 ∨ a ≠ 0 := by
   by_contra! h0
   simp [h0.1, h0.2] at h
-
-private lemma mul_conj_add {a b : ℂ} (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
-    a * conj a + b * conj b = 1 := by
-  rw [Complex.mul_conj, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq]
-  exact_mod_cast h
 
 /-- `T` is measurable. -/
 theorem measurable_mobius (a b : ℂ) : Measurable (mobius a b) := by
@@ -333,17 +354,14 @@ theorem lintegral_comp_chord {φ : ℝ → ℝ≥0∞} (hφ : Measurable φ) (w 
   dsimp only
   rw [← chord_mobius h hz hw, h0]
 
-private lemma chord_zero_sq (z : ℂ) : chord z 0 ^ 2 = ‖z‖ ^ 2 / (1 + ‖z‖ ^ 2) := by
-  rw [chord, div_pow, mul_pow, Real.sq_sqrt (one_add_pos z).le]
-  simp
-
 /-! ## Integrals -/
 
 /-- `d(z, w)²` is uniformly distributed on `[0, 1]`. -/
 theorem lintegral_comp_chord_sq {φ : ℝ → ℝ≥0∞} (hφ : Measurable φ) (w : ℂ) :
     ∫⁻ z, φ (chord z w ^ 2) ∂sphereMeasure = ∫⁻ t in Ioo (0 : ℝ) 1, φ t := by
   rw [lintegral_comp_chord (φ := fun t ↦ φ (t ^ 2)) (by fun_prop) w, sphereMeasure]
-  simp only [chord_zero_sq]
+  simp only [chord_sq_eq, sub_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, add_zero, mul_one]
   rw [lintegral_withDensity_eq_lintegral_mul _ measurable_density (by fun_prop)]
   simp only [Pi.mul_apply]
   rw [TauCeti.lintegral_fun_norm_addHaar
@@ -397,9 +415,6 @@ instance isProbabilityMeasure_sphereMeasure : IsProbabilityMeasure sphereMeasure
 /-- `S(D(z, ρ)) = ρ²`. -/
 theorem sphereMeasure_chordDisc (z : ℂ) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
     sphereMeasure (chordDisc z ρ) = ENNReal.ofReal (ρ ^ 2) := by
-  have hc : Measurable fun w : ℂ ↦ chord w z :=
-    (continuous_chord.comp (continuous_id.prodMk continuous_const)).measurable
-  have hm : MeasurableSet (chordDisc z ρ) := measurableSet_lt hc measurable_const
   have h := lintegral_comp_chord_sq (φ := (Iio (ρ ^ 2)).indicator 1)
     (measurable_one.indicator measurableSet_Iio) z
   have h2 : ∀ w, (Iio (ρ ^ 2)).indicator (1 : ℝ → ℝ≥0∞) (chord w z ^ 2) =
@@ -410,7 +425,7 @@ theorem sphereMeasure_chordDisc (z : ℂ) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ �
     · rw [indicator_of_mem hw, indicator_of_mem (this.2 hw)]; rfl
     · rw [indicator_of_notMem hw, indicator_of_notMem (mt this.1 hw)]
   simp only [h2] at h
-  rw [lintegral_indicator_one hm] at h
+  rw [lintegral_indicator_one (measurableSet_chordDisc z ρ)] at h
   have h3 : ρ ^ 2 ≤ 1 := pow_le_one₀ h0 h1
   rw [h, lintegral_indicator_one measurableSet_Iio, Measure.restrict_apply measurableSet_Iio]
   have : Iio (ρ ^ 2) ∩ Ioo 0 1 = Ioo 0 (ρ ^ 2) := by
@@ -419,7 +434,8 @@ theorem sphereMeasure_chordDisc (z : ℂ) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ �
     exact ⟨fun h ↦ ⟨h.2.1, h.1⟩, fun h ↦ ⟨h.2, h.1, h.2.trans_le h3⟩⟩
   rw [this, Real.volume_Ioo, sub_zero]
 
-private lemma integral_comp_chord_sq {φ : ℝ → ℝ} (hφ : Continuous φ) (h0 : ∀ t ∈ Icc 0 1, 0 ≤ φ t)
+/-- The Bochner form of `lintegral_comp_chord_sq`, for a continuous `φ ≥ 0`. -/
+theorem integral_comp_chord_sq {φ : ℝ → ℝ} (hφ : Continuous φ) (h0 : ∀ t ∈ Icc 0 1, 0 ≤ φ t)
     (w : ℂ) : ∫ z, φ (chord z w ^ 2) ∂sphereMeasure = ∫ t in (0 : ℝ)..1, φ t := by
   have hc : Continuous fun z : ℂ ↦ chord z w :=
     continuous_chord.comp (continuous_id.prodMk continuous_const)
@@ -431,6 +447,7 @@ private lemma integral_comp_chord_sq {φ : ℝ → ℝ} (hφ : Continuous φ) (h
     integral_eq_lintegral_of_nonneg_ae _ (by fun_prop)]
   exact (ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦ h0 t (Ioo_subset_Icc_self ht)
 
+/-- `∫₀¹ (1 - t)^a dt = 1 / (a + 1)`. -/
 private lemma integral_one_sub_pow (a : ℕ) :
     ∫ t in (0 : ℝ)..1, (1 - t) ^ a = 1 / ((a : ℝ) + 1) := by
   rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ ↦ t ^ a) 1]
@@ -458,5 +475,39 @@ theorem integral_norm_coh_pow_mul_chord_sq (a : ℕ) (w : ℂ) :
   push_cast
   field_simp
   ring
+
+/-- The radius-`ρ` disc has `(n + 1) S(D) = (n + 1) ρ²`. -/
+theorem natCast_add_one_mul_sphereMeasure_chordDisc (n : ℕ) (z : ℂ) {ρ : ℝ} (h0 : 0 ≤ ρ)
+    (h1 : ρ ≤ 1) : ((n : ℝ≥0∞) + 1) * sphereMeasure (chordDisc z ρ) =
+      ENNReal.ofReal ((n + 1) * ρ ^ 2) := by
+  rw [sphereMeasure_chordDisc z h0 h1, ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_add (by positivity) zero_le_one, ENNReal.ofReal_natCast, ENNReal.ofReal_one]
+
+/-- The points of `Λ` in a disc, as a filtered finite set. -/
+theorem coe_filter_chord_sq_lt (Λ : Finset ℂ) (z : ℂ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
+    ((Λ.filter fun w ↦ chord z w ^ 2 < ρ ^ 2 : Finset ℂ) : Set ℂ) =
+      (Λ : Set ℂ) ∩ chordDisc z ρ := by
+  ext w
+  simp only [mem_inter_iff, Finset.mem_coe, Finset.coe_filter, chordDisc, mem_ofPred_eq,
+    chord_comm w z, pow_lt_pow_iff_left₀ (chord_nonneg _ _) hρ two_ne_zero]
+
+/-- A bound for an integral on the sphere, as a bound for an integral in the plane. -/
+theorem lintegral_div_le_of_integral_sphere_le {G : ℂ → ℝ} (hG0 : ∀ z, 0 ≤ G z)
+    (hG : Integrable G sphereMeasure) {B : ℝ} (hB : ∫ z, G z ∂sphereMeasure ≤ B) :
+    ∫⁻ z, ENNReal.ofReal (G z / (1 + ‖z‖ ^ 2) ^ 2) ≤ ENNReal.ofReal (Real.pi * B) := by
+  have h1 : ∫⁻ z, ENNReal.ofReal (G z) ∂sphereMeasure ≤ ENNReal.ofReal B := by
+    rw [← ofReal_integral_eq_lintegral_ofReal hG (ae_of_all _ hG0)]
+    exact ENNReal.ofReal_le_ofReal hB
+  have hm : Measurable fun z : ℂ ↦ ENNReal.ofReal (1 / (Real.pi * (1 + ‖z‖ ^ 2) ^ 2)) := by
+    fun_prop
+  rw [sphereMeasure, lintegral_withDensity_eq_lintegral_mul_non_measurable _ hm
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at h1
+  rw [ENNReal.ofReal_mul Real.pi_pos.le]
+  refine le_trans ?_ (mul_le_mul' le_rfl h1)
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono fun z ↦ le_of_eq ?_
+  rw [Pi.mul_apply, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul Real.pi_pos.le]
+  congr 1
+  field_simp
 
 end SamplingPolynomials

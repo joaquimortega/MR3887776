@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import SamplingPolynomials.Sections
 public import SamplingPolynomials.Kernel
 
 /-!
@@ -42,7 +41,7 @@ theorem IsSamplingAt.isBesselAt (hC : 0 < C) (hn : 1 ≤ n) (h : IsSamplingAt C 
     _ ≤ _ := by gcongr; linarith
 
 /-- The norm of a combination of the vectors `Φₙ(w)` is that of the combination of kernels. -/
-private theorem norm_sq_sum_smul_coherentVector (n : ℕ) (Λ : Finset ℂ) (a : ℂ → ℂ) :
+theorem norm_sq_sum_smul_coherentVector (n : ℕ) (Λ : Finset ℂ) (a : ℂ → ℂ) :
     ‖∑ w ∈ Λ, a w • coherentVector n w‖ ^ 2 =
       (n + 1) ^ 2 * ∫ z, ‖∑ w ∈ Λ, a w * coh z w ^ n‖ ^ 2 ∂sphereMeasure := by
   rw [← (isCoherent_coherentVector n).integral_norm_sq, ← integral_const_mul]
@@ -355,8 +354,7 @@ theorem exists_isBesselAt_of_separated {ε : ℝ} (hε : 0 < ε) :
   have hρ1 : ρ ≤ 1 := by rw [hρ, div_le_one (by positivity)]; linarith
   have hρ2 : ρ ^ 2 = δ ^ 2 / (4 * n) := by
     rw [hρ, div_pow, mul_pow, Real.sq_sqrt hn0.le]; ring
-  have hm (w : ℂ) : MeasurableSet (chordDisc w ρ) :=
-    (isOpen_lt (by fun_prop : Continuous fun u ↦ chord u w) continuous_const).measurableSet
+  have hm (w : ℂ) : MeasurableSet (chordDisc w ρ) := measurableSet_chordDisc w ρ
   have hdisj : (Λ : Set ℂ).PairwiseDisjoint fun w ↦ chordDisc w ρ := by
     intro w hw w' hw' hne
     refine Set.disjoint_left.2 fun u (hu : chord u w < ρ) (hu' : chord u w' < ρ) ↦ ?_

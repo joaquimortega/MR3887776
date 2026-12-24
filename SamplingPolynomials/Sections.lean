@@ -24,14 +24,18 @@ open scoped ENNReal NNReal ComplexConjugate
 
 namespace SamplingPolynomials
 
+/-- `√(1 + |z|²)` is positive. -/
 private lemma sqrt_one_add_pos (z : ℂ) : 0 < √(1 + ‖z‖ ^ 2) := Real.sqrt_pos.2 (by positivity)
 
+/-- The denominator of a section is not zero. -/
 private lemma sqrt_pow_ne (n : ℕ) (z : ℂ) : ((√(1 + ‖z‖ ^ 2) ^ n : ℝ) : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.2 (pow_ne_zero _ (sqrt_one_add_pos z).ne')
 
+/-- The square of the denominator of a section. -/
 private lemma sqrt_pow_sq (n : ℕ) (z : ℂ) : (√(1 + ‖z‖ ^ 2) ^ n) ^ 2 = (1 + ‖z‖ ^ 2) ^ n := by
   rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (by positivity)]
 
+/-- The `n`-th power of `coh`, with the two denominators separated. -/
 private lemma coh_pow_eq (n : ℕ) (z w : ℂ) :
     coh z w ^ n = (1 + z * conj w) ^ n /
       (((√(1 + ‖z‖ ^ 2) ^ n : ℝ) : ℂ) * ((√(1 + ‖w‖ ^ 2) ^ n : ℝ) : ℂ)) := by
@@ -125,6 +129,7 @@ theorem inner_coherentVector (n : ℕ) (z w : ℂ) :
     add_pow, Fin.sum_univ_eq_sum_range (fun k ↦ (z * conj w) ^ k * (n.choose k : ℂ))]
   simp only [one_pow, mul_one]
 
+/-- The normalized monomials are continuous. -/
 private lemma continuous_monomial (n j k : ℕ) :
     Continuous fun z : ℂ ↦ z ^ j * conj z ^ k / ((1 + ‖z‖ ^ 2 : ℝ) : ℂ) ^ n :=
   .div (by fun_prop) (by fun_prop) fun z ↦
@@ -171,26 +176,16 @@ private lemma integral_norm_pow_div {n k : ℕ} (hk : k ≤ n) :
   have h0 : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ φ t := fun t ht ↦
     mul_nonneg (pow_nonneg ht.1 _) (pow_nonneg (by linarith [ht.2]) _)
   have hz : ∀ z : ℂ, ‖z‖ ^ (2 * k) / (1 + ‖z‖ ^ 2) ^ n = φ (chord z 0 ^ 2) := fun z ↦ by
-    have h1 : (0 : ℝ) < 1 + ‖z‖ ^ 2 := by positivity
     have h2 : chord z 0 ^ 2 = ‖z‖ ^ 2 / (1 + ‖z‖ ^ 2) := by
-      rw [chord, div_pow, mul_pow, Real.sq_sqrt h1.le]
-      simp
+      rw [chord_sq_eq, sub_zero, norm_zero, zero_pow two_ne_zero, add_zero, mul_one]
     have h3 : 1 - ‖z‖ ^ 2 / (1 + ‖z‖ ^ 2) = 1 / (1 + ‖z‖ ^ 2) := by
       field_simp
       ring
     simp only [hφ, h2, h3]
     rw [div_pow, div_pow, one_pow, div_mul_div_comm, mul_one, ← pow_add,
       Nat.add_sub_cancel' hk, pow_mul]
-  have hc : Continuous fun z : ℂ ↦ chord z 0 :=
-    continuous_chord.comp (continuous_id.prodMk continuous_const)
-  have hi : ∫ z, φ (chord z 0 ^ 2) ∂sphereMeasure = ∫ t in (0 : ℝ)..1, φ t := by
-    rw [integral_eq_lintegral_of_nonneg_ae
-        (ae_of_all _ fun z ↦ h0 _ ⟨sq_nonneg _, pow_le_one₀ (chord_nonneg _ _) (chord_le_one _ _)⟩)
-        (hφc.comp (hc.pow 2)).aestronglyMeasurable,
-      lintegral_comp_chord_sq (φ := fun t ↦ ENNReal.ofReal (φ t)) (by fun_prop) 0,
-      intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo,
-      integral_eq_lintegral_of_nonneg_ae _ hφc.aestronglyMeasurable]
-    exact (ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦ h0 t (Ioo_subset_Icc_self ht)
+  have hi : ∫ z, φ (chord z 0 ^ 2) ∂sphereMeasure = ∫ t in (0 : ℝ)..1, φ t :=
+    integral_comp_chord_sq hφc h0 0
   have hb : ∫ t in (0 : ℝ)..1, φ t =
       (k.factorial * (n - k).factorial : ℝ) / (n + 1).factorial := by
     apply Complex.ofReal_injective
@@ -238,13 +233,15 @@ private lemma integral_coherentVector_mul_conj (n : ℕ) (j k : Fin (n + 1)) :
       Complex.ofReal_one]
   · rw [integral_monomial_of_ne n (fun e ↦ hjk (Fin.ext e.symm)), mul_zero]
 
+/-- `‖Φₙ(z)‖² = n + 1`. -/
 private lemma norm_coherentVector_sq (n : ℕ) (z : ℂ) : ‖coherentVector n z‖ ^ 2 = n + 1 := by
   have h := inner_coherentVector n z z
   rw [inner_self_eq_norm_sq_to_K, coh_self, one_pow, mul_one] at h
   have h' : ((‖coherentVector n z‖ ^ 2 : ℝ) : ℂ) = ((n + 1 : ℝ) : ℂ) := by simpa using h
   exact Complex.ofReal_injective h'
 
-private lemma continuous_coherentVector (n : ℕ) : Continuous (coherentVector n) :=
+/-- The vectors `Φₙ(z)` depend continuously on `z`. -/
+theorem continuous_coherentVector (n : ℕ) : Continuous (coherentVector n) :=
   (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun _ ↦
     .div (by fun_prop) (by fun_prop) fun z ↦ sqrt_pow_ne n z
 
@@ -370,7 +367,8 @@ theorem norm_bergmanKernel_div (n : ℕ) (z w : ℂ) :
     Real.norm_of_nonneg (pow_nonneg (sqrt_one_add_pos z).le n),
     Real.norm_of_nonneg (pow_nonneg (sqrt_one_add_pos w).le n), mul_div_assoc]
 
-private lemma norm_sq_div_sqrt (n : ℕ) (x z : ℂ) :
+/-- The square of the modulus of the section `x / (1 + |z|²)^(n/2)`. -/
+theorem norm_sq_div_sqrt (n : ℕ) (x z : ℂ) :
     ‖x / (√(1 + ‖z‖ ^ 2) ^ n : ℝ)‖ ^ 2 = ‖x‖ ^ 2 / (1 + ‖z‖ ^ 2) ^ n := by
   rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (pow_nonneg (sqrt_one_add_pos z).le n),
     div_pow, sqrt_pow_sq]

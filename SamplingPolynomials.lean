@@ -18,5 +18,6 @@ public import SamplingPolynomials.Toeplitz
 public import SamplingPolynomials.Circle
 public import SamplingPolynomials.WeightProfile
 public import SamplingPolynomials.Weight
+public import SamplingPolynomials.SamplingCutoffs
 public import SamplingPolynomials.SufficiencyInterpolation
 public import SamplingPolynomials.SufficiencySampling

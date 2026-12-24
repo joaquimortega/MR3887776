@@ -68,74 +68,15 @@ private theorem sum_bump_le {n : ℕ} {Λ : Finset ℂ} {R q θ : ℝ} (hn : 1 �
         rw [max_eq_left ((min_le_right _ _).trans this), mul_zero]
     rwa [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul] at h1
   have hcard : (F.card : ℝ) ≤ q * ((n + 1) * σ) := by
-    have hsub : (F : Set ℂ) ⊆ (Λ : Set ℂ) ∩ chordDisc z (R / √n) := by
-      intro w hw
-      rw [hF, Finset.coe_filter] at hw
-      refine ⟨hw.1, ?_⟩
-      change chord w z < R / √n
-      rw [chord_comm]
-      exact (sq_lt_sq₀ (chord_nonneg _ _) hρ0).1 (by rw [hρ]; exact hw.2)
     have h1 := (le_iSup (fun z : ℂ ↦ (((Λ : Set ℂ) ∩ chordDisc z (R / √n)).encard : ℝ≥0∞) /
       ((n + 1) * sphereMeasure (chordDisc z (R / √n)))) z).trans hd
-    rw [sphereMeasure_chordDisc z hρ0 hρ1, hρ] at h1
-    have hD : ((n : ℝ≥0∞) + 1) * ENNReal.ofReal σ = ENNReal.ofReal ((n + 1) * σ) := by
-      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add (by positivity) zero_le_one,
-        ENNReal.ofReal_natCast, ENNReal.ofReal_one]
-    rw [hD, ENNReal.div_le_iff (ENNReal.ofReal_pos.2 (by positivity)).ne' ENNReal.ofReal_ne_top,
+    rw [natCast_add_one_mul_sphereMeasure_chordDisc n z hρ0 hρ1, hρ,
+      ← coe_filter_chord_sq_lt Λ z hρ0, hρ, ← hF, Set.encard_coe_eq_coe_finsetCard,
+      ENNReal.div_le_iff (ENNReal.ofReal_pos.2 (by positivity)).ne' ENNReal.ofReal_ne_top,
       ← ENNReal.ofReal_mul hq] at h1
-    have h2 : (F.card : ℝ≥0∞) ≤ ENNReal.ofReal (q * ((n + 1) * σ)) := by
-      refine le_trans ?_ h1
-      have := Set.encard_le_encard hsub
-      rw [Set.encard_coe_eq_coe_finsetCard] at this
-      exact_mod_cast this
-    rw [← ENNReal.ofReal_natCast] at h2
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h2
+    rw [ENat.toENNReal_coe, ← ENNReal.ofReal_natCast] at h1
+    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
   refine hsum.trans ((mul_le_mul_of_nonneg_right hcard (by positivity)).trans_eq ?_)
-  field_simp
-
-/-- The potential is bounded away from the points. -/
-private theorem potential_le_of_far {n : ℕ} (hn : 1 ≤ n) {Λ : Finset ℂ} {ε R : ℝ} (hε : 0 < ε)
-    (hs : ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → ε / √n ≤ chord z w) {z : ℂ}
-    (hfar : ∀ w ∈ Λ, ε / (4 * √n) ≤ chord z w) {v : ℝ}
-    (hv : v ≤ ∑ w ∈ Λ with chord z w ^ 2 < R ^ 2 / n,
-      Real.log (2 * (R ^ 2 / n) / chord z w ^ 2)) (hR : 0 < R) :
-    v ≤ (2 * R / ε + 1) ^ 2 * max 0 (Real.log (32 * R ^ 2 / ε ^ 2)) := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hK := card_disc_le hn (T := R ^ 2) hε (sq_nonneg _) hs z
-  rw [Real.sqrt_sq hR.le] at hK
-  refine hv.trans ((Finset.sum_le_card_nsmul _ _ (max 0 (Real.log (32 * R ^ 2 / ε ^ 2)))
-    fun w hw ↦ ?_).trans ?_)
-  · rw [Finset.mem_filter] at hw
-    have h1 : ε ^ 2 / (16 * n) ≤ chord z w ^ 2 := by
-      have := pow_le_pow_left₀ (by positivity) (hfar w hw.1) 2
-      rw [div_pow, mul_pow, Real.sq_sqrt hn0.le] at this
-      norm_num at this
-      exact this
-    have h2 : 0 < chord z w ^ 2 := lt_of_lt_of_le (by positivity) h1
-    refine le_max_of_le_right (Real.log_le_log (by positivity) ?_)
-    rw [div_le_iff₀ h2]
-    calc 2 * (R ^ 2 / n) = 32 * R ^ 2 / ε ^ 2 * (ε ^ 2 / (16 * n)) := by field_simp; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (by positivity)
-  · rw [nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right hK (le_max_left _ _)
-
-/-- A bound for an integral on the sphere, as a bound for an integral in the plane. -/
-private theorem lintegral_div_le_of_integral_sphere_le {G : ℂ → ℝ} (hG0 : ∀ z, 0 ≤ G z)
-    (hG : Integrable G sphereMeasure) {B : ℝ} (hB : ∫ z, G z ∂sphereMeasure ≤ B) :
-    ∫⁻ z, ENNReal.ofReal (G z / (1 + ‖z‖ ^ 2) ^ 2) ≤ ENNReal.ofReal (Real.pi * B) := by
-  have h1 : ∫⁻ z, ENNReal.ofReal (G z) ∂sphereMeasure ≤ ENNReal.ofReal B := by
-    rw [← ofReal_integral_eq_lintegral_ofReal hG (ae_of_all _ hG0)]
-    exact ENNReal.ofReal_le_ofReal hB
-  have hm : Measurable fun z : ℂ ↦ ENNReal.ofReal (1 / (Real.pi * (1 + ‖z‖ ^ 2) ^ 2)) := by
-    fun_prop
-  rw [sphereMeasure, lintegral_withDensity_eq_lintegral_mul_non_measurable _ hm
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at h1
-  rw [ENNReal.ofReal_mul Real.pi_pos.le]
-  refine le_trans ?_ (mul_le_mul' le_rfl h1)
-  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun z ↦ le_of_eq ?_
-  rw [Pi.mul_apply, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul Real.pi_pos.le]
-  congr 1
   field_simp
 
 /-- A bound for an integral in the plane, as a bound for an integral on the sphere. -/
@@ -334,9 +275,7 @@ private theorem exists_le_weight_near_pole (Λ : Finset ℂ) {V : ℂ → ℝ} {
   have hcpos : 0 < chord z w :=
     div_pos (norm_pos_iff.2 hz0) (mul_pos (Real.sqrt_pos.2 (by positivity))
       (Real.sqrt_pos.2 (by positivity)))
-  have hcle : chord z w ≤ ‖z - w‖ := by
-    refine div_le_self (norm_nonneg _) (one_le_mul_of_one_le_of_one_le ?_ ?_) <;>
-      exact Real.one_le_sqrt.2 (le_add_of_nonneg_right (sq_nonneg _))
+  have hcle : chord z w ≤ ‖z - w‖ := chord_le_norm z w
   have hcσ : chord z w ^ 2 < σ := by
     have := pow_lt_pow_left₀ (hcle.trans_lt (hz.2.trans_le (min_le_right _ _))) hcpos.le
       two_ne_zero

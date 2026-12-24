@@ -8,10 +8,11 @@ module
 public import Mathlib
 
 /-!
-# The radial profile of the weights
+# The radial profile of the weights and the cut-off
 
 The truncated density `bump a σ` and a function of `t = d²`, with a logarithmic pole at `0`, whose
-spherical Laplacian it is. See the section "Weight" of `blueprint/J_sufficiency.md`.
+spherical Laplacian it is; and the smooth cut-off `cutoff` of the two sufficiency proofs. See the
+section "Weight" of `blueprint/J_sufficiency.md`.
 -/
 
 public section
@@ -27,14 +28,17 @@ namespace SamplingPolynomials
 integral one. -/
 @[expose] noncomputable def bump (a σ t : ℝ) : ℝ := 2 / (σ + a) * max 0 (min 1 ((σ - t) / (σ - a)))
 
+/-- The truncated density is continuous. -/
 private lemma continuous_bump {a σ : ℝ} : Continuous (bump a σ) := by
   unfold bump
   fun_prop
 
+/-- The truncated density is not negative. -/
 private lemma bump_nonneg {a σ : ℝ} (ha : 0 < a) (h : a < σ) (t : ℝ) : 0 ≤ bump a σ t := by
   have : 0 < σ + a := by linarith
   exact mul_nonneg (div_nonneg zero_le_two this.le) (le_max_left _ _)
 
+/-- The truncated density is at most its value near `0`. -/
 private lemma bump_le {a σ : ℝ} (ha : 0 < a) (h : a < σ) (t : ℝ) : bump a σ t ≤ 2 / (σ + a) := by
   have : 0 < σ + a := by linarith
   exact mul_le_of_le_one_right (div_nonneg zero_le_two this.le)
@@ -45,6 +49,7 @@ theorem bump_of_ge {a σ t : ℝ} (h : a < σ) (ht : σ ≤ t) : bump a σ t = 0
   have : (σ - t) / (σ - a) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
   rw [bump, max_eq_left ((min_le_right _ _).trans this), mul_zero]
 
+/-- The truncated density has integral one. -/
 private lemma integral_bump {a σ : ℝ} (ha : 0 < a) (h : a < σ) :
     ∫ x in (0 : ℝ)..σ, bump a σ x = 1 := by
   have hσa : σ - a ≠ 0 := by linarith
@@ -76,16 +81,19 @@ private lemma integral_bump {a σ : ℝ} (ha : 0 < a) (h : a < σ) :
 /-- The mass of `bump a σ` beyond `t`: the function `w` of the blueprint. -/
 private noncomputable def tailMass (a σ t : ℝ) : ℝ := ∫ x in t..σ, bump a σ x
 
+/-- The derivative of the mass of the tail is minus the density. -/
 private lemma hasDerivAt_tailMass (a σ t : ℝ) : HasDerivAt (tailMass a σ) (-bump a σ t) t :=
   intervalIntegral.integral_hasDerivAt_left (continuous_bump.intervalIntegrable _ _)
     continuous_bump.stronglyMeasurable.stronglyMeasurableAtFilter continuous_bump.continuousAt
 
+/-- The mass of the tail is of class `C¹`. -/
 private lemma contDiff_tailMass (a σ : ℝ) : ContDiff ℝ 1 (tailMass a σ) := by
   rw [contDiff_one_iff_deriv]
   refine ⟨fun t ↦ (hasDerivAt_tailMass a σ t).differentiableAt, ?_⟩
   rw [funext fun t ↦ (hasDerivAt_tailMass a σ t).deriv]
   exact continuous_bump.neg
 
+/-- The mass of the tail vanishes beyond `σ`. -/
 private lemma tailMass_of_ge {a σ t : ℝ} (h : a < σ) (ht : σ ≤ t) : tailMass a σ t = 0 := by
   rw [tailMass, intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ))]
   · simp
@@ -93,21 +101,25 @@ private lemma tailMass_of_ge {a σ t : ℝ} (h : a < σ) (ht : σ ≤ t) : tailM
     rw [uIcc_of_ge ht] at hx
     exact bump_of_ge h hx.1
 
+/-- The mass of the tail is not negative. -/
 private lemma tailMass_nonneg {a σ : ℝ} (ha : 0 < a) (h : a < σ) (t : ℝ) : 0 ≤ tailMass a σ t := by
   rcases le_total t σ with ht | ht
   · exact intervalIntegral.integral_nonneg ht fun x _ ↦ bump_nonneg ha h x
   · rw [tailMass_of_ge h ht]
 
+/-- The mass of the tail is one minus the mass of the beginning. -/
 private lemma tailMass_eq {a σ : ℝ} (ha : 0 < a) (h : a < σ) (t : ℝ) :
     tailMass a σ t = 1 - ∫ x in (0 : ℝ)..t, bump a σ x := by
   rw [← integral_bump ha h, tailMass, intervalIntegral.integral_interval_sub_left
     (continuous_bump.intervalIntegrable _ _) (continuous_bump.intervalIntegrable _ _)]
 
+/-- The mass of the tail is at most one. -/
 private lemma tailMass_le_one {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (ht : 0 ≤ t) :
     tailMass a σ t ≤ 1 := by
   rw [tailMass_eq ha h]
   linarith [intervalIntegral.integral_nonneg (μ := volume) ht fun x _ ↦ bump_nonneg ha h x]
 
+/-- A lower bound of the mass of the tail. -/
 private lemma le_tailMass {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (ht : 0 ≤ t) :
     1 - 2 * t / (σ + a) ≤ tailMass a σ t := by
   have := intervalIntegral.integral_mono_on (μ := volume) ht
@@ -119,6 +131,7 @@ private lemma le_tailMass {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (ht : 0 ≤ t
 /-- The integrand `w(x) / (x (1 - x))` of the profile. -/
 private noncomputable def slope (a σ x : ℝ) : ℝ := tailMass a σ x / (x * (1 - x))
 
+/-- The derivative of the profile is of class `C¹` inside `(0, 1)`. -/
 private lemma contDiffAt_slope {a σ x : ℝ} (h : a < σ) (hσ : σ ≤ 1 / 2) (hx : 0 < x) :
     ContDiffAt ℝ 1 (slope a σ) x := by
   rcases lt_or_ge x 1 with h1 | h1
@@ -131,11 +144,13 @@ private lemma contDiffAt_slope {a σ x : ℝ} (h : a < σ) (hσ : σ ≤ 1 / 2) 
 /-- The profile `u(t) = ∫_t^σ w(x) / (x (1 - x)) dx`. -/
 private noncomputable def profile (a σ t : ℝ) : ℝ := ∫ x in t..σ, slope a σ x
 
+/-- The derivative of the profile is integrable away from `0` and `1`. -/
 private lemma intervalIntegrable_slope {a σ s t : ℝ} (h : a < σ) (hσ : σ ≤ 1 / 2) (hs : 0 < s)
     (ht : 0 < t) : IntervalIntegrable (slope a σ) volume s t := by
   refine ContinuousOn.intervalIntegrable fun x hx ↦ ?_
   exact (contDiffAt_slope h hσ ((lt_min hs ht).trans_le hx.1)).continuousAt.continuousWithinAt
 
+/-- The derivative of the profile. -/
 private lemma hasDerivAt_profile {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 2)
     (ht : 0 < t) : HasDerivAt (profile a σ) (-slope a σ t) t := by
   have hc : ContinuousOn (slope a σ) (Ioi 0) := fun x hx ↦
@@ -144,6 +159,7 @@ private lemma hasDerivAt_profile {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ :
     (intervalIntegrable_slope h hσ ht (ha.trans h))
     (hc.stronglyMeasurableAtFilter isOpen_Ioi t ht) (contDiffAt_slope h hσ ht).continuousAt
 
+/-- The profile is of class `C²` on `(0, ∞)`. -/
 private lemma contDiffOn_profile {a σ : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 2) :
     ContDiffOn ℝ 2 (profile a σ) (Ioi 0) := by
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi]
@@ -153,6 +169,7 @@ private lemma contDiffOn_profile {a σ : ℝ} (ha : 0 < a) (h : a < σ) (hσ : �
     (hasDerivAt_profile ha h hσ hx).deriv
   exact (contDiffAt_slope h hσ hx).neg.contDiffWithinAt
 
+/-- The profile vanishes beyond `σ`. -/
 private lemma profile_of_ge {a σ t : ℝ} (h : a < σ) (ht : σ ≤ t) : profile a σ t = 0 := by
   rw [profile, intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ))]
   · simp
@@ -160,6 +177,7 @@ private lemma profile_of_ge {a σ t : ℝ} (h : a < σ) (ht : σ ≤ t) : profil
     rw [uIcc_of_ge ht] at hx
     simp only [slope, tailMass_of_ge h hx.1, zero_div]
 
+/-- The profile is not negative. -/
 private lemma profile_nonneg {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 2) (ht : 0 < t) :
     0 ≤ profile a σ t := by
   rcases le_total t σ with h1 | h1
@@ -168,6 +186,7 @@ private lemma profile_nonneg {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ 
       (mul_nonneg (ht.le.trans hx.1) (by linarith [hx.2]))
   · rw [profile_of_ge h h1]
 
+/-- The upper bound of the profile, the logarithmic pole. -/
 private lemma profile_le {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 2) (ht : 0 < t)
     (htσ : t ≤ σ) : profile a σ t ≤ Real.log (2 * σ / t) := by
   have hσ0 : 0 < σ := ha.trans h
@@ -199,6 +218,7 @@ private lemma profile_le {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 
   rw [hint, Real.log_div (by positivity) ht.ne', Real.log_mul two_ne_zero hσ0.ne']
   linarith
 
+/-- The lower bound of the profile. -/
 private lemma le_profile {a σ t : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 2) (ht : 0 < t)
     (htσ : t ≤ σ) : Real.log (σ / t) - 2 ≤ profile a σ t := by
   have hσ0 : 0 < σ := ha.trans h
@@ -237,5 +257,61 @@ theorem exists_profile {a σ : ℝ} (ha : 0 < a) (h : a < σ) (hσ : σ ≤ 1 / 
     have : x * (1 - x) ≠ 0 := (mul_pos hx.1 (sub_pos.2 hx.2)).ne'
     rw [(hasDerivAt_profile ha h hσ hx.1).deriv, slope, mul_neg, mul_div_cancel₀ _ this]
   rw [he.deriv_eq, (hasDerivAt_tailMass a σ t).fun_neg.deriv, neg_neg]
+
+/-! ## The cut-off -/
+
+/-- The cut-off `χ`: smooth, equal to `1` on `(-∞, 1/4]` and to `0` on `[1, ∞)`. -/
+noncomputable def cutoff (x : ℝ) : ℝ := Real.smoothTransition ((1 - x) * (4 / 3))
+
+/-- The cut-off is smooth. -/
+theorem contDiff_cutoff : ContDiff ℝ (⊤ : ℕ∞) cutoff :=
+  Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).mul contDiff_const)
+
+/-- The cut-off takes values in `[0, 1]`. -/
+theorem cutoff_mem_Icc (x : ℝ) : cutoff x ∈ Icc (0 : ℝ) 1 :=
+  ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
+
+/-- The cut-off is bounded by one. -/
+theorem abs_cutoff_le_one (x : ℝ) : |cutoff x| ≤ 1 :=
+  abs_le.2 ⟨by linarith [(cutoff_mem_Icc x).1], (cutoff_mem_Icc x).2⟩
+
+/-- The cut-off is one on `(-∞, 1/4]`. -/
+theorem cutoff_of_le {x : ℝ} (h : x ≤ 1 / 4) : cutoff x = 1 :=
+  Real.smoothTransition.one_of_one_le (by linarith)
+
+/-- The cut-off vanishes on `[1, ∞)`. -/
+theorem cutoff_of_ge {x : ℝ} (h : 1 ≤ x) : cutoff x = 0 :=
+  Real.smoothTransition.zero_of_nonpos (by linarith)
+
+/-- The derivative of the cut-off vanishes outside `[1/4, 1]`. -/
+theorem deriv_cutoff_of_notMem {x : ℝ} (hx : x ∉ Icc (1 / 4 : ℝ) 1) : deriv cutoff x = 0 := by
+  rcases not_and_or.1 hx with h | h
+  · have : cutoff =ᶠ[𝓝 x] fun _ ↦ 1 :=
+      (eventually_lt_nhds (not_le.1 h)).mono fun y hy ↦ cutoff_of_le hy.le
+    rw [this.deriv_eq, deriv_const]
+  · have : cutoff =ᶠ[𝓝 x] fun _ ↦ 0 :=
+      (eventually_gt_nhds (not_le.1 h)).mono fun y hy ↦ cutoff_of_ge hy.le
+    rw [this.deriv_eq, deriv_const]
+
+/-- The derivative of the cut-off vanishes on `(-∞, 1/4)`. -/
+theorem deriv_cutoff_of_lt {x : ℝ} (h : x < 1 / 4) : deriv cutoff x = 0 :=
+  deriv_cutoff_of_notMem fun hx ↦ h.not_ge hx.1
+
+/-- The derivative of the cut-off vanishes on `[1, ∞)`. -/
+theorem deriv_cutoff_of_ge {x : ℝ} (h : 1 ≤ x) : deriv cutoff x = 0 := by
+  have : cutoff =ᶠ[𝓝[≥] x] fun _ ↦ 0 :=
+    eventually_nhdsWithin_of_forall fun y hy ↦ cutoff_of_ge (h.trans hy)
+  exact (uniqueDiffWithinAt_Ici x).eq_deriv _
+    (contDiff_cutoff.differentiable (by simp) x).hasDerivAt.hasDerivWithinAt
+    ((hasDerivWithinAt_const x (Ici x) 0).congr_of_eventuallyEq this (cutoff_of_ge h))
+
+/-- The derivative of the cut-off is bounded. -/
+theorem exists_abs_deriv_cutoff_le : ∃ K : ℝ, ∀ x, |deriv cutoff x| ≤ K := by
+  have hc : Continuous (deriv cutoff) := contDiff_cutoff.continuous_deriv (by simp)
+  have hs : HasCompactSupport (deriv cutoff) :=
+    HasCompactSupport.intro (isCompact_Icc (a := (1 / 4 : ℝ)) (b := 1)) fun x hx ↦
+      deriv_cutoff_of_notMem hx
+  obtain ⟨K, hK⟩ := hc.bounded_above_of_compact_support hs
+  exact ⟨K, hK⟩
 
 end SamplingPolynomials

@@ -53,6 +53,7 @@ theorem inner_circleVector (n : ℕ) (z w : Circle) :
 
 /-! ## Auxiliary facts -/
 
+/-- The scalar product with `circleVector n z` is the value of a polynomial at `z`. -/
 private theorem inner_circleVector_left (n : ℕ) (z : Circle)
     (u : EuclideanSpace ℂ (Fin (n + 1))) :
     inner ℂ (circleVector n z) u = ∑ k, u k * (z : ℂ) ^ (k : ℕ) := by
@@ -60,10 +61,12 @@ private theorem inner_circleVector_left (n : ℕ) (z : Circle)
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp [circleVector]
 
+/-- The vectors `circleVector n z` depend continuously on `z`. -/
 private theorem continuous_circleVector (n : ℕ) : Continuous (circleVector n) := by
   unfold circleVector
   fun_prop
 
+/-- The monomials are orthonormal on the circle. -/
 private theorem integral_circle_pow_mul (j k : ℕ) :
     ∫ z : Circle, conj (z : ℂ) ^ j * (z : ℂ) ^ k ∂circleMeasure = if j = k then 1 else 0 := by
   have hpi : (2 * Real.pi) ≠ 0 := by positivity
@@ -239,6 +242,7 @@ private theorem card_rootsFamily (n : ℕ) : (rootsFamily n).card = n + 1 := by
       (abs_lt.2 (by omega))
   exact Fin.ext (by omega)
 
+/-- The members of `rootsFamily n` are `(n + 1)`-th roots of unity. -/
 private theorem pow_eq_one_of_mem_rootsFamily {n : ℕ} {z : Circle} (hz : z ∈ rootsFamily n) :
     (z : ℂ) ^ (n + 1) = 1 := by
   classical
@@ -290,10 +294,7 @@ private theorem exists_orthonormalBasis_rootsFamily (n : ℕ) :
       rw [Fintype.card_coe, card_rootsFamily, finrank_euclideanSpace_fin])).ge
   exact ⟨OrthonormalBasis.mk hv hsp, fun w ↦ by rw [OrthonormalBasis.coe_mk]⟩
 
-private theorem norm_sq_inv_sqrt (n : ℕ) : ‖((√(n + 1) : ℝ) : ℂ)⁻¹‖ ^ 2 = (n + 1 : ℝ)⁻¹ := by
-  rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_pow,
-    Real.sq_sqrt (by positivity)]
-
+/-- The identity of Parseval for the roots of unity. -/
 private theorem sum_norm_inner_rootsFamily (n : ℕ) (u : EuclideanSpace ℂ (Fin (n + 1))) :
     ∑ w ∈ rootsFamily n, ‖inner ℂ (circleVector n w) u‖ ^ 2 = (n + 1) * ‖u‖ ^ 2 := by
   obtain ⟨b, hb⟩ := exists_orthonormalBasis_rootsFamily n
@@ -303,6 +304,7 @@ private theorem sum_norm_inner_rootsFamily (n : ℕ) (u : EuclideanSpace ℂ (Fi
   rw [← Finset.mul_sum, mul_inv_cancel_left₀ hn,
     Finset.sum_coe_sort (rootsFamily n) fun w ↦ ‖inner ℂ (circleVector n w) u‖ ^ 2]
 
+/-- The norm of a combination of the vectors at the roots of unity. -/
 private theorem norm_sum_smul_rootsFamily (n : ℕ) (a : Circle → ℂ) :
     ‖∑ w ∈ rootsFamily n, a w • circleVector n w‖ ^ 2 =
       (n + 1) * ∑ w ∈ rootsFamily n, ‖a w‖ ^ 2 := by
@@ -396,19 +398,6 @@ private theorem exists_monomialBasis (n : ℕ) :
   rw [Module.Basis.coe_toOrthonormalBasis, hb₀]
   exact hm k
 
-/-- The matrix of a Toeplitz operator. -/
-private theorem inner_toeplitz {X : Type*} [MeasurableSpace X] {σ : Measure X}
-    {H : Submodule ℂ (Lp ℂ 2 σ)} [FiniteDimensional ℂ H] {f : X → ℂ} (hf : MemLp f ∞ σ)
-    (g h : H) : inner ℂ g (toeplitz H hf h) =
-      ∫ x, conj ((g : Lp ℂ 2 σ) x) * (f x * (h : Lp ℂ 2 σ) x) ∂σ := by
-  simp only [toeplitz, LinearMap.comp_apply, ContinuousLinearMap.coe_coe, Submodule.subtype_apply]
-  rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left, L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [(ContinuousLinearMap.lsmul ℂ ℂ).coeFn_holder (r := 2) (hf.toLp f)
-    (h : Lp ℂ 2 σ), hf.coeFn_toLp] with x h1 h2
-  rw [ContinuousLinearMap.holderL_apply_apply, h1, RCLike.inner_apply, mul_comm]
-  simp [h2]
-
 /-- The trace of `2 T_1 - T_z T_z̄ - T_z̄ T_z` on `H_𝕋`, from the matrices of the operators. -/
 private theorem trace_shift {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {n : ℕ}
     (b : OrthonormalBasis (Fin (n + 1)) ℂ E) (T₁ S R : E →ₗ[ℂ] E)
@@ -476,7 +465,7 @@ theorem integral_offDiagonal_circle (n : ℕ) :
     rw [inner_toeplitz]
     refine integral_congr_ae ?_
     filter_upwards [hb j, hb k] with z hj hk
-    rw [hj, hk, map_pow]
+    rw [hj, hk, map_pow, mul_left_comm]
   have htr : LinearMap.trace ℂ H ((2 : ℂ) • toeplitz H hf2 - toeplitz H hf ∘ₗ toeplitz H hf' -
       toeplitz H hf' ∘ₗ toeplitz H hf) = 2 := by
     refine trace_shift b _ _ _ (fun k ↦ ?_) (fun j k ↦ ?_) (fun j k ↦ ?_)
@@ -636,20 +625,6 @@ private theorem sum_cost_le {n : ℕ} {Λ : Finset Circle} {A B : ℝ}
   simp only [hd]
   exact sum_integral_offDiagonal_le h
 
-/-- The integrals of the terms of the plans. -/
-private theorem integrable_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1))) (c : ℂ) :
-    Integrable (fun y ↦ c * (inner ℂ g (circleVector n y) * inner ℂ (circleVector n y) v))
-      circleMeasure := by
-  have := isProbabilityMeasure_circleMeasure
-  refine Continuous.integrable_of_hasCompactSupport ?_ (.of_compactSpace _)
-  exact continuous_const.mul ((continuous_const.inner (continuous_circleVector n)).mul
-    ((continuous_circleVector n).inner continuous_const))
-
-private theorem integral_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1))) (c : ℂ) :
-    ∫ y, c * (inner ℂ g (circleVector n y) * inner ℂ (circleVector n y) v) ∂circleMeasure =
-      c * inner ℂ g v := by
-  rw [integral_const_mul, (isCoherent_circleVector n).integral_eq]
-
 /-- The cost of a plan `w` which is `c` times the product of the two functions. -/
 private theorem sum_cost_plan_le {n : ℕ} {Λ : Finset Circle} {A B : ℝ}
     {g : Λ → EuclideanSpace ℂ (Fin (n + 1))} (hg : ∀ i, ‖g i‖ ^ 2 ≤ A⁻¹)
@@ -792,9 +767,9 @@ theorem exists_circle_transport_of_sampling {C : ℝ} (hC : 0 < C) :
     simp [hw]
   have hint : ∀ a ∈ Λ, Integrable (w a) circleMeasure := fun a ha ↦ by
     rw [hwi ⟨a, ha⟩]
-    exact integrable_plan _ _ _ _
+    exact (isCoherent_circleVector n).integrable_plan _ _ _
   have hwint : ∀ a ∈ Λ, ∫ y, w a y ∂circleMeasure = ((c' a / (n + 1) : ℝ) : ℂ) := fun a ha ↦ by
-    rw [hwi ⟨a, ha⟩, integral_plan, hgc, hcc ⟨a, ha⟩]
+    rw [hwi ⟨a, ha⟩, (isCoherent_circleVector n).integral_plan, hgc, hcc ⟨a, ha⟩]
     push_cast
     ring
   have hwsum : ∀ y, ∑ a ∈ Λ, w a y = 1 := fun y ↦ by
@@ -866,9 +841,9 @@ theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
     simp [hw]
   have hint : ∀ a ∈ Λ, Integrable (w a) circleMeasure := fun a ha ↦ by
     rw [hwi ⟨a, ha⟩]
-    exact integrable_plan _ _ _ _
+    exact (isCoherent_circleVector n).integrable_plan _ _ _
   have hwint : ∀ a ∈ Λ, ∫ y, w a y ∂circleMeasure = (((Λ.card : ℝ)⁻¹ : ℝ) : ℂ) := fun a ha ↦ by
-    rw [hwi ⟨a, ha⟩, integral_plan, hgk]
+    rw [hwi ⟨a, ha⟩, (isCoherent_circleVector n).integral_plan, hgk]
     push_cast
     ring
   have hwsum : ∀ y, ∑ a ∈ Λ, w a y = ((q y / Λ.card : ℝ) : ℂ) := fun y ↦ by
@@ -900,12 +875,7 @@ theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
       ← ofReal_integral_eq_lintegral_ofReal
         (hqc.integrable_of_hasCompactSupport (.of_compactSpace _)) (ae_of_all _ hq0),
       htot, ENNReal.ofReal_one]
-  have hm' : (Λ.card : ℝ≥0∞) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
-  have hpm : IsProbabilityMeasure (pointMeasure Λ.card Λ) := by
-    refine ⟨?_⟩
-    simp only [pointMeasure, smul_apply, FunLike.coe_sum, Finset.sum_apply,
-      measure_univ, Finset.sum_const, nsmul_eq_mul, mul_one, smul_eq_mul]
-    exact ENNReal.inv_mul_cancel hm' (ENNReal.natCast_ne_top _)
+  have hpm := isProbabilityMeasure_pointMeasure hne
   refine ⟨β, hβp, ?_, (wasserstein_le_of_plan (V := circleMeasure) (F := Λ) (w := w)
     hint (fun f hf ↦ ?_) (fun f _ ↦ ?_)).trans (ENNReal.ofReal_le_ofReal ?_)⟩
   · rw [hβ, ← withDensity_smul' _ _ (ENNReal.natCast_ne_top _), ← withDensity_const]
@@ -933,20 +903,6 @@ theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
   rw [Real.sqrt_div' _ hA.le, Real.sqrt_div' _ hA.le, div_mul_eq_mul_div, ← mul_div_assoc,
     ← mul_assoc (Λ.card : ℝ)⁻¹, hs]
   ring
-
-/-- The Kantorovich–Wasserstein distance is symmetric. -/
-private theorem wasserstein_dist_le_comm (μ ν : Measure Circle) :
-    wasserstein dist μ ν ≤ wasserstein dist ν μ := by
-  refine le_iInf fun ρ ↦ le_iInf₂ fun h1 h2 ↦ ?_
-  have hd : Measurable fun p : Circle × Circle ↦ ENNReal.ofReal (dist p.1 p.2) :=
-    ENNReal.measurable_ofReal.comp continuous_dist.measurable
-  refine (iInf_le_of_le (ρ.map Prod.swap) (iInf₂_le_of_le ?_ ?_ (le_of_eq ?_)))
-  · rw [Measure.map_map measurable_fst measurable_swap]
-    exact h2
-  · rw [Measure.map_map measurable_snd measurable_swap]
-    exact h1
-  · rw [lintegral_map hd measurable_swap]
-    simp only [Prod.fst_swap, Prod.snd_swap, dist_comm]
 
 /-- The error term `L * ofReal (C' / √(n + k))` of the transport estimates tends to zero. -/
 private theorem tendsto_error (L : ℝ≥0) (C' : ℝ) (k : ℕ) :
@@ -994,7 +950,8 @@ theorem theorem3_3_sampling {Z : ℕ → Finset Circle} (h : IsCircleSampling Z)
     refine (lintegral_le_add_wasserstein circleMeasure
       (∑ z ∈ Z n, ENNReal.ofReal (c z / (n + 1)) • Measure.dirac z) hL).trans (add_le_add
         (lintegral_mono' ?_ le_rfl)
-        (mul_le_mul_right ((wasserstein_dist_le_comm _ _).trans hW) _))
+        (mul_le_mul_right
+          ((wasserstein_comm continuous_dist.measurable dist_comm _ _).trans_le hW) _))
     rw [pointMeasure, Finset.smul_sum]
     refine Finset.sum_le_sum fun z hz ↦ Measure.le_iff.2 fun s _ ↦ ?_
     simp only [smul_apply, smul_eq_mul]
@@ -1049,16 +1006,13 @@ theorem theorem3_3_interpolation {Z : ℕ → Finset Circle} (h : IsCircleInterp
     rcases (Z n).eq_empty_or_nonempty with he | hne
     · simp [he, pointMeasure]
     obtain ⟨β, _, hβ, hW⟩ := hT n (Z n) hne (hZ n hn)
-    set m := (Z n).card with hm
+    set m := (Z n).card
     set N : ℝ≥0∞ := ((n + 1 : ℕ) : ℝ≥0∞) with hN
     have hN0 : N ≠ 0 := by simp [hN]
     have hNt : N ≠ ∞ := ENNReal.natCast_ne_top _
     have hm0 : (m : ℝ≥0∞) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
-    have hpm : IsProbabilityMeasure (pointMeasure m (Z n)) := by
-      refine ⟨?_⟩
-      simp only [pointMeasure, smul_apply, FunLike.coe_sum, Finset.sum_apply,
-        measure_univ, Finset.sum_const, nsmul_eq_mul, mul_one, smul_eq_mul, ← hm]
-      exact ENNReal.inv_mul_cancel hm0 (ENNReal.natCast_ne_top _)
+    have hpm : IsProbabilityMeasure (pointMeasure m (Z n)) :=
+      isProbabilityMeasure_pointMeasure hne
     have hscale : ∫⁻ x, f x ∂pointMeasure (n + 1) (Z n) =
         N⁻¹ * m * ∫⁻ x, f x ∂pointMeasure m (Z n) := by
       simp only [pointMeasure, lintegral_smul_measure, smul_eq_mul, ← hN]

@@ -21,7 +21,7 @@ Square, Cauchy–Schwarz with weights, sum over `z∈Λ`. The sums over `z` of t
 (Any other proof of this lemma with uniform constants is acceptable; the paper only quotes it.)
 
 ## Implementation notes
-* Modules: helpers on `‖coh‖` in `Kernel`; `IsSampling.exists_separated` in `Separation`; the rest in `Counting`.
+* Modules: helpers on `‖coh‖` in `Kernel`; `IsSampling.exists_separated` in `Separation` (the maximal separated subset is `AnalysisToolkit.exists_subset_separated_cover`); the rest in `Counting`.
 * `exists_isBesselAt_of_separated`: disc radius `ρ = min(ε,1)/(2√n)`, constant `32e/min(ε,1)²`.
 * `IsInterpolating.isUniformlySeparated`: `δ = 1/(2C)`, from the lower Riesz inequality for two points (the same lemma serves `isInterpolating_iff_solves`).
 * `isInterpolating_iff_solves` (←): the constant is `max(4C, B)`; the upper inequality follows from the Bessel inequality through the Gram matrix (`sq_mul_integral_norm_sum_coh_le`).

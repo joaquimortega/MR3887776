@@ -29,6 +29,11 @@ open scoped ENNReal NNReal ComplexConjugate
 
 namespace SamplingPolynomials
 
+/-- The square of the factor `1 / √(n + 1)` which normalizes the kernel vectors. -/
+theorem norm_sq_inv_sqrt (n : ℕ) : ‖((√(n + 1) : ℝ) : ℂ)⁻¹‖ ^ 2 = (n + 1 : ℝ)⁻¹ := by
+  rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_pow,
+    Real.sq_sqrt (by positivity)]
+
 section Frame
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {ι : Type*}
@@ -280,6 +285,7 @@ theorem exists_dual_basis [Fintype ι] [DecidableEq ι] {x : ι → H} {A : ℝ}
       gcongr
     nlinarith [mul_lt_mul_of_pos_left hlt h6]
 
+/-- The span of a finite family has an orthogonal projection. -/
 private instance {ι : Type*} [Finite ι] (x : ι → H) :
     (Submodule.span ℂ (range x)).HasOrthogonalProjection :=
   have := FiniteDimensional.span_of_finite ℂ (finite_range x)
@@ -332,6 +338,17 @@ theorem IsCoherent.integral_norm_sq (h : IsCoherent V Φ D) (u : E) :
   simp only [h2] at h1
   rw [integral_complex_ofReal, inner_self_eq_norm_sq_to_K] at h1
   exact Complex.ofReal_injective (h1.trans (Complex.ofReal_pow _ _).symm)
+
+/-- The terms of the transport plans, `x ↦ c ⟨g, Φ x⟩ ⟨Φ x, v⟩`, are integrable. -/
+theorem IsCoherent.integrable_plan (h : IsCoherent V Φ D) (g v : E) (c : ℂ) :
+    Integrable (fun x ↦ c * (inner ℂ g (Φ x) * inner ℂ (Φ x) v)) V := by
+  refine (((h.memLp g).star.integrable_mul (h.memLp v)).congr (ae_of_all _ fun x ↦ ?_)).const_mul c
+  rw [Pi.mul_apply, Pi.star_apply, RCLike.star_def, inner_conj_symm]
+
+/-- The integral of a term of a transport plan is `c ⟨g, v⟩`. -/
+theorem IsCoherent.integral_plan (h : IsCoherent V Φ D) (g v : E) (c : ℂ) :
+    ∫ x, c * (inner ℂ g (Φ x) * inner ℂ (Φ x) v) ∂V = c * inner ℂ g v := by
+  rw [integral_const_mul, h.integral_eq]
 
 /-- The normalized kernels `Φ x / √D` are unit vectors. -/
 theorem IsCoherent.norm_smul (h : IsCoherent V Φ D) (x : X) :

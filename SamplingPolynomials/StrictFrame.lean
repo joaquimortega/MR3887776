@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SamplingPolynomials.Counting
+import TauCeti.Analysis.Normed.Ring.Basic
 
 /-!
 # Windows, and frames under an increase of the degree (Section 2.1)
@@ -136,24 +137,6 @@ theorem integral_abs_window_sub_le (m : ℕ) {A : ℝ} (hA : 0 < A) (x y : ℂ) 
         · rw [div_le_one (by positivity)]; nlinarith
     _ = _ := by ring
 
-/-- Difference of powers of numbers in the unit disc. -/
-private theorem norm_pow_sub_pow_le' {a b : ℂ} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) (k : ℕ) :
-    ‖a ^ k - b ^ k‖ ≤ k * ‖a - b‖ := by
-  rw [← (Commute.all a b).mul_geom_sum₂ k, norm_mul, mul_comm]
-  gcongr
-  exact (norm_sum_le_of_le (n := fun _ ↦ 1) _ fun i _ ↦ by
-    rw [norm_mul, norm_pow, norm_pow]
-    exact (mul_le_mul (pow_le_one₀ (norm_nonneg _) ha) (pow_le_one₀ (norm_nonneg _) hb)
-      (by positivity) zero_le_one).trans_eq (one_mul 1)).trans_eq (by simp)
-
-/-- `Φₙ` is continuous. -/
-private theorem continuous_coherentVector (n : ℕ) : Continuous (coherentVector n) := by
-  unfold coherentVector
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun k ↦ ?_)
-  refine Continuous.div (by fun_prop) (by fun_prop) fun z ↦ ?_
-  have : 0 < √(1 + ‖z‖ ^ 2) := by positivity
-  exact_mod_cast (pow_pos this n).ne'
-
 /-- The projection of a bounded continuous function is a section. -/
 private theorem isSection_proj (n : ℕ) {g : ℂ → ℂ} (hg : Continuous g)
     {M : ℝ} (hM : ∀ z, ‖g z‖ ≤ M) :
@@ -192,7 +175,8 @@ private theorem norm_ker_le (n k m : ℕ) (w ζ z : ℂ) :
   have h2 : ‖(coh w ζ * coh ζ z) ^ k‖ ≤ 1 := by
     rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) h2'
   have h3 : ‖coh w z ^ k - (coh w ζ * coh ζ z) ^ k‖ ≤ k * (chord ζ w * chord ζ z) := by
-    have := norm_pow_sub_pow_le' (norm_coh_le_one w z) h2' k
+    have := TauCeti.norm_pow_sub_pow_le (norm_coh_le_one w z) h2' k
+    rw [one_pow, mul_one] at this
     rwa [norm_coh_sub_mul, chord_comm w ζ] at this
   have e : ker n k m w ζ z = (n + 1) * (((T - S : ℝ) : ℂ) * coh w z ^ k) +
       (n + 1) * ((S : ℂ) * (coh w z ^ k - (coh w ζ * coh ζ z) ^ k)) -
@@ -388,7 +372,7 @@ private theorem norm_error_sq_le (hF : IsSection (n + k) F) (hM : ∀ z, ‖F z�
 
 /-- The integrability of the bound of the error. -/
 private theorem integrable_err {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    [OpensMeasurableSpace X] [SecondCountableTopology X] {μ : Measure X} [IsFiniteMeasure μ]
+    [OpensMeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
     (hc : Continuous F) (hM : ∀ z, ‖F z‖ ≤ M) {f g h : X → ℂ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h) :
     Integrable (fun x ↦ err n k m F (f x) (g x) (h x)) μ := by

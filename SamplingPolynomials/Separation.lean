@@ -6,6 +6,8 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SamplingPolynomials.Counting
+import AnalysisToolkit.Sequences.Separated
+import TauCeti.Analysis.Normed.Ring.Basic
 
 /-!
 # Reduction to separated families (p. 376)
@@ -26,29 +28,23 @@ variable {B : ℝ} {n : ℕ} {Λ : Finset ℂ}
 /-- The difference of two powers. -/
 private theorem norm_pow_sub_pow_le_add (a b : ℂ) (n : ℕ) :
     ‖a ^ n - b ^ n‖ ≤ ‖a - b‖ * n * (‖a‖ ^ (n - 1) + ‖b‖ ^ (n - 1)) := by
-  rw [← (Commute.all a b).mul_geom_sum₂ n, norm_mul, mul_assoc]
+  refine (TauCeti.norm_pow_sub_pow_le (le_max_left ‖a‖ ‖b‖) (le_max_right _ _) n).trans ?_
+  have h : max ‖a‖ ‖b‖ ^ (n - 1) ≤ ‖a‖ ^ (n - 1) + ‖b‖ ^ (n - 1) := by
+    rcases max_cases ‖a‖ ‖b‖ with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h]
+    · exact le_add_of_nonneg_right (by positivity)
+    · exact le_add_of_nonneg_left (by positivity)
+  rw [mul_comm ‖a - b‖, mul_right_comm (n : ℝ)]
   gcongr
-  refine (norm_sum_le_of_le (f := fun i ↦ a ^ i * b ^ (n - 1 - i)) _
-    (n := fun _ ↦ ‖a‖ ^ (n - 1) + ‖b‖ ^ (n - 1)) fun i hi ↦ ?_).trans_eq (by simp [mul_add])
-  have hi' : i + (n - 1 - i) = n - 1 := by have := Finset.mem_range.1 hi; omega
-  have := norm_nonneg a
-  have := norm_nonneg b
-  rw [norm_mul, norm_pow, norm_pow]
-  rcases le_total ‖a‖ ‖b‖ with h | h
-  · calc _ ≤ ‖b‖ ^ i * ‖b‖ ^ (n - 1 - i) := by gcongr
-      _ = ‖b‖ ^ (n - 1) := by rw [← pow_add, hi']
-      _ ≤ _ := le_add_of_nonneg_left (by positivity)
-  · calc _ ≤ ‖a‖ ^ i * ‖a‖ ^ (n - 1 - i) := by gcongr
-      _ = ‖a‖ ^ (n - 1) := by rw [← pow_add, hi']
-      _ ≤ _ := le_add_of_nonneg_right (by positivity)
 
 /-- The weighted mass of a section around a point. -/
 private noncomputable def mass (n : ℕ) (F : ℂ → ℂ) (p : ℂ) : ℝ :=
   ∫ u, ‖coh p u‖ ^ (n - 1) * (2 * chord p u ^ 2 + 2 / n) * ‖F u‖ ^ 2 ∂sphereMeasure
 
+/-- The mass of a function around a point is not negative. -/
 private theorem mass_nonneg (n : ℕ) (F : ℂ → ℂ) (p : ℂ) : 0 ≤ mass n F p :=
   integral_nonneg fun u ↦ by positivity
 
+/-- The integrand of the mass is integrable. -/
 private theorem integrable_mass {n : ℕ} {F : ℂ → ℂ} (hF : IsSection n F) (p : ℂ) :
     Integrable (fun u ↦ ‖coh p u‖ ^ (n - 1) * (2 * chord p u ^ 2 + 2 / n) * ‖F u‖ ^ 2)
       sphereMeasure := by
@@ -83,7 +79,7 @@ private theorem sum_mass_le (h : IsBesselAt B n Λ) (hB : 0 ≤ B) (hn : 2 ≤ n
 
 /-- The pointwise inequality for two close points. -/
 private theorem norm_le_of_close (hn : 2 ≤ n) {F : ℂ → ℂ} (hF : IsSection n F) {η : ℝ}
-    (_ : 0 ≤ η) {z ζ : ℂ} (hd : chord z ζ ≤ η / √n) :
+    {z ζ : ℂ} (hd : chord z ζ ≤ η / √n) :
     ‖F z‖ ≤ ‖F ζ‖ + (n + 1) * (n * (η / √n)) *
       ∫ u, (‖coh z u‖ ^ (n - 1) + ‖coh ζ u‖ ^ (n - 1)) * (chord ζ u * ‖F u‖)
         ∂sphereMeasure := by
@@ -216,7 +212,7 @@ private theorem norm_sq_le_of_close (hn : 2 ≤ n) {F : ℂ → ℂ} (hF : IsSec
     calc chord z ζ ^ 2 ≤ (η / √n) ^ 2 := by gcongr; exact chord_nonneg _ _
       _ = η ^ 2 / n := by rw [div_pow, Real.sq_sqrt hn0.le]
       _ ≤ 1 / n := by gcongr; exact pow_le_one₀ hη hη1
-  have step1 := norm_le_of_close hn hF hη hd
+  have step1 := norm_le_of_close hn hF hd
   have step2 := sq_integral_close_le hn hF hr
   set J := ∫ u, (‖coh z u‖ ^ (n - 1) + ‖coh ζ u‖ ^ (n - 1)) * (chord ζ u * ‖F u‖)
     ∂sphereMeasure
@@ -237,45 +233,21 @@ private theorem norm_sq_le_of_close (hn : 2 ≤ n) {F : ℂ → ℂ} (hF : IsSec
 private theorem exists_net (Λ : Finset ℂ) {r : ℝ} (hr : 0 < r) :
     ∃ Λ' ⊆ Λ, (∀ z ∈ Λ', ∀ w ∈ Λ', z ≠ w → r ≤ chord z w) ∧
       ∀ z ∈ Λ, ∃ w ∈ Λ', chord z w < r := by
-  classical
-  induction Λ using Finset.induction_on with
-  | empty => exact ⟨∅, by simp⟩
-  | insert a Λ ha ih =>
-    obtain ⟨Λ', h1, h2, h3⟩ := ih
-    by_cases h : ∃ w ∈ Λ', chord a w < r
-    · refine ⟨Λ', h1.trans (Finset.subset_insert _ _), h2, fun z hz ↦ ?_⟩
-      rcases Finset.mem_insert.1 hz with rfl | hz
-      exacts [h, h3 z hz]
-    · push Not at h
-      refine ⟨insert a Λ', Finset.insert_subset_insert _ h1, fun z hz w hw hzw ↦ ?_,
-        fun z hz ↦ ?_⟩
-      · rcases Finset.mem_insert.1 hz with rfl | hz' <;>
-          rcases Finset.mem_insert.1 hw with rfl | hw'
-        · exact absurd rfl hzw
-        · exact h w hw'
-        · rw [chord_comm]; exact h z hz'
-        · exact h2 z hz' w hw' hzw
-      · rcases Finset.mem_insert.1 hz with rfl | hz
-        · exact ⟨z, by simp, by rwa [chord_eq_zero_iff.2 rfl]⟩
-        · obtain ⟨w, hw, hzw⟩ := h3 z hz
-          exact ⟨w, Finset.mem_insert_of_mem hw, hzw⟩
+  obtain ⟨Γ, hΓ, h1, h2⟩ := AnalysisToolkit.exists_subset_separated_cover (Γ := (Λ : Set ℂ))
+    (d := chord) (fun a _ b _ ↦ chord_comm a b) (fun a _ ↦ chord_eq_zero_iff.2 rfl) hr
+  have hf : Γ.Finite := Λ.finite_toSet.subset hΓ
+  exact ⟨hf.toFinset, by simpa using hΓ, by simpa using h1, by simpa using h2⟩
 
 /-- A finite set is separated. -/
 private theorem exists_pos_le_chord (Λ : Finset ℂ) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ z ∈ Λ, ∀ w ∈ Λ, z ≠ w → ε ≤ chord z w := by
-  have key (s : Finset (ℂ × ℂ)) (hs : ∀ p ∈ s, 0 < chord p.1 p.2) :
-      ∃ ε : ℝ, 0 < ε ∧ ∀ p ∈ s, ε ≤ chord p.1 p.2 := by
-    rcases s.eq_empty_or_nonempty with rfl | hne
-    · exact ⟨1, one_pos, by simp⟩
-    · obtain ⟨p, hp, h⟩ := s.exists_min_image (fun p ↦ chord p.1 p.2) hne
-      exact ⟨_, hs p hp, h⟩
-  classical
-  obtain ⟨ε, h0, h⟩ := key Λ.offDiag fun p hp ↦ (chord_nonneg _ _).lt_of_ne fun h0 ↦
-    (Finset.mem_offDiag.1 hp).2.2 (chord_eq_zero_iff.1 h0.symm)
-  exact ⟨ε, h0, fun z hz w hw hzw ↦ h (z, w) (Finset.mem_offDiag.2 ⟨hz, hw, hzw⟩)⟩
+  obtain ⟨ε, h0, h⟩ := Λ.finite_toSet.isSeparatedFor (d := chord) fun z _ w _ hzw ↦
+    (chord_nonneg z w).lt_of_ne fun h ↦ hzw (chord_eq_zero_iff.1 h.symm)
+  exact ⟨ε, h0, fun z hz w hw ↦ h z hz w hw⟩
 
 /-- The number of points in a disc of radius `1 / √n`. -/
-private theorem card_disc_le (h : IsBesselAt B n Λ) (hB : 0 ≤ B) (hn : 1 ≤ n) (ζ : ℂ) {s : Finset ℂ}
+private theorem card_le_of_chord_sq_le (h : IsBesselAt B n Λ) (hB : 0 ≤ B) (hn : 1 ≤ n) (ζ : ℂ)
+    {s : Finset ℂ}
     (hs : s ⊆ Λ) (hd : ∀ z ∈ s, chord z ζ ^ 2 ≤ 1 / n) : (s.card : ℝ) ≤ 4 * B := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hl : (2 : ℝ) * (n / 2 : ℕ) ≤ n := by exact_mod_cast Nat.mul_div_le n 2
@@ -320,7 +292,7 @@ private theorem sum_sq_le_net (h : IsBesselAt B n Λ) (hB : 0 ≤ B) (hn : 2 ≤
       _ = ((Λ.filter fun z ↦ π z = w).card : ℝ) * g w := by simp
       _ ≤ _ := by
           refine mul_le_mul_of_nonneg_right ?_ (hg w)
-          refine card_disc_le h hB (by omega) w (Finset.filter_subset _ _) fun z hz ↦ ?_
+          refine card_le_of_chord_sq_le h hB (by omega) w (Finset.filter_subset _ _) fun z hz ↦ ?_
           obtain ⟨hz', rfl⟩ := Finset.mem_filter.1 hz
           calc chord z (π z) ^ 2 ≤ (η / √n) ^ 2 := by
                 have := chord_nonneg z (π z); have := (hd z hz').le; gcongr

@@ -5,8 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import SamplingPolynomials.Separation
 public import SamplingPolynomials.StrictFrame
+import TauCeti.Analysis.Normed.Ring.Basic
 
 /-!
 # Changing the level (Section 2.1)
@@ -25,13 +25,6 @@ open scoped ENNReal NNReal ComplexConjugate
 namespace SamplingPolynomials
 
 local notation "σ" => sphereMeasure
-
-/-- Difference between a power and one, in the unit disc. -/
-private theorem norm_pow_sub_one_le {τ : ℂ} (hτ : ‖τ‖ ≤ 1) (k : ℕ) : ‖τ ^ k - 1‖ ≤ k * ‖1 - τ‖ := by
-  rw [← mul_geom_sum, norm_mul, mul_comm, ← norm_sub_rev τ 1]
-  gcongr
-  exact (norm_sum_le_of_le (n := fun _ ↦ 1) _ fun i _ ↦ by
-    rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hτ).trans_eq (by simp)
 
 /-- The integrand of `I_{ij}`. -/
 private noncomputable def win (m k : ℕ) (v u w : ℂ) : ℂ :=
@@ -70,8 +63,10 @@ private theorem norm_win_sub_le (m k : ℕ) (v u w : ℂ) :
     rw [hτ, norm_mul, norm_mul]
     calc _ ≤ (1 * 1 * 1 : ℝ) := by gcongr
       _ = 1 := by simp
-  have h1 : ‖τ ^ k - 1‖ ≤ k * (2 * (chord v u ^ 2 + chord v w ^ 2)) :=
-    (norm_pow_sub_one_le hτ1 k).trans (by gcongr; exact norm_one_sub_triangle_le v u w)
+  have h1 : ‖τ ^ k - 1‖ ≤ k * (2 * (chord v u ^ 2 + chord v w ^ 2)) := by
+    have h0 := TauCeti.norm_pow_sub_pow_le hτ1 (norm_one (α := ℂ)).le k
+    rw [one_pow, one_pow, mul_one, norm_sub_rev τ] at h0
+    exact h0.trans (by gcongr; exact norm_one_sub_triangle_le v u w)
   have h2 : win m k v u w - ((S * S : ℝ) : ℂ) =
       τ ^ k * ((S * (T - S) : ℝ) : ℂ) + (τ ^ k - 1) * ((S * S : ℝ) : ℂ) := by
     rw [win, ← hτ, ← hS, ← hT]; push_cast; ring
@@ -177,9 +172,11 @@ private theorem norm_form_le {Λ : Finset ℂ} {M : ℂ → ℂ → ℂ} {W : �
 private noncomputable def windowForm (n k m : ℕ) (Λ : Finset ℂ) (a : ℂ → ℂ) (w : ℂ) : ℂ :=
   ∑ v ∈ Λ, ∑ u ∈ Λ, conj (a v) * a u * coh v u ^ (n - k) * win m k v u w
 
+/-- The integrand of `I_{ij}` is integrable. -/
 private theorem integrable_win (m k : ℕ) (v u : ℂ) : Integrable (win m k v u) sphereMeasure :=
   integrable_of_continuous_of_norm_le (continuous_win m k v u) (norm_win_le m k v u)
 
+/-- The square of a windowed combination of kernels is integrable. -/
 private theorem integrable_windowForm (n k m : ℕ) (Λ : Finset ℂ) (a : ℂ → ℂ) :
     Integrable (windowForm n k m Λ a) sphereMeasure :=
   integrable_finsetSum _ fun v _ ↦ integrable_finsetSum _ fun u _ ↦

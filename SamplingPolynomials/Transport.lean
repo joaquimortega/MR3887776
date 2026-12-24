@@ -21,7 +21,8 @@ spaces and for the plane with the chordal distance. See `blueprint/C_transport.m
 
 * The chordal versions of the duality and of (2.2) are transferred to the sphere with
   `invStereo`. The chordal versions of the weak inequalities are the metric ones for the metric
-  space `chordMetric`, whose distance is `chord` and whose topology is the usual one of `ℂ`.
+  space given by `exists_metricSpace_chord`, whose distance is `chord` and whose topology is the
+  usual one of `ℂ`.
 -/
 
 public section
@@ -34,6 +35,26 @@ namespace SamplingPolynomials
 section Plans
 
 variable {X : Type*} [MeasurableSpace X]
+
+/-- The measure `m⁻¹ ∑ δ_z` over `m > 0` points is a probability measure. -/
+theorem isProbabilityMeasure_pointMeasure {Λ : Finset X} (hΛ : Λ.Nonempty) :
+    IsProbabilityMeasure (pointMeasure Λ.card Λ) := ⟨by
+  have hm0 : (Λ.card : ℝ≥0∞) ≠ 0 := by simpa using hΛ.ne_empty
+  simp [pointMeasure, ENNReal.inv_mul_cancel hm0 (ENNReal.natCast_ne_top _)]⟩
+
+/-- The Kantorovich–Wasserstein distance for a symmetric cost is symmetric. -/
+theorem wasserstein_comm {d : X → X → ℝ} (hd : Measurable fun p : X × X ↦ d p.1 p.2)
+    (hsymm : ∀ x y, d x y = d y x) (μ ν : Measure X) : wasserstein d μ ν = wasserstein d ν μ := by
+  have key : ∀ μ ν : Measure X, wasserstein d μ ν ≤ wasserstein d ν μ := fun μ ν ↦ by
+    refine le_iInf fun ρ ↦ le_iInf₂ fun h1 h2 ↦ ?_
+    refine iInf_le_of_le (ρ.map Prod.swap) (iInf₂_le_of_le ?_ ?_ (le_of_eq ?_))
+    · rw [Measure.map_map measurable_fst measurable_swap]
+      exact h2
+    · rw [Measure.map_map measurable_snd measurable_swap]
+      exact h1
+    · rw [lintegral_map hd.ennreal_ofReal measurable_swap]
+      simp only [Prod.fst_swap, Prod.snd_swap, hsymm]
+  exact le_antisymm (key μ ν) (key ν μ)
 
 -- The first part of `complexWasserstein_eq_wasserstein` of
 -- `MR3831027/BetaEnsembles/Transport.lean`.
@@ -590,12 +611,6 @@ theorem limsupLE_of_lipschitz {μs : ℕ → Measure X} {μ : Measure X} [IsFini
     lintegral_mono fun x ↦ ENNReal.coe_le_coe.2 (hf_le j x))
 
 end Test
-
-/-- The chordal distance is at most the euclidean one. -/
-private lemma chord_le_norm (z w : ℂ) : chord z w ≤ ‖z - w‖ := by
-  have h : ∀ z : ℂ, 1 ≤ √(1 + ‖z‖ ^ 2) := fun z ↦
-    Real.one_le_sqrt.2 (le_add_of_nonneg_right (sq_nonneg _))
-  exact div_le_self (norm_nonneg _) (one_le_mul_of_one_le_of_one_le (h z) (h w))
 
 /-- Points that are close for the chordal distance are close. -/
 private lemma exists_chord_lt_imp (x : ℂ) {δ : ℝ} (hδ : 0 < δ) :

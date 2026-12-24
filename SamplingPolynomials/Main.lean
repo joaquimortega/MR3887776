@@ -23,24 +23,9 @@ open scoped ENNReal NNReal ComplexConjugate Topology
 
 namespace SamplingPolynomials
 
-/-- The measure `m⁻¹ ∑ δ_z` over `m > 0` points is a probability measure. -/
-theorem isProbabilityMeasure_pointMeasure {X : Type*} [MeasurableSpace X] {Λ : Finset X}
-    (hΛ : Λ.Nonempty) : IsProbabilityMeasure (pointMeasure Λ.card Λ) := ⟨by
-  have hm0 : (Λ.card : ℝ≥0∞) ≠ 0 := by simpa using hΛ.ne_empty
-  simp [pointMeasure, ENNReal.inv_mul_cancel hm0 (ENNReal.natCast_ne_top _)]⟩
-
-private theorem continuous_coherentVector (n : ℕ) : Continuous (coherentVector n) := by
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun k ↦
-    Continuous.div (by fun_prop) (by fun_prop) fun z ↦ ?_)
-  exact Complex.ofReal_ne_zero.2 (by positivity)
-
 /-- The normalized kernel `κ_z = Φₙ(z) / √(n + 1)`. -/
 private noncomputable def unitVector (n : ℕ) (z : ℂ) : EuclideanSpace ℂ (Fin (n + 1)) :=
   ((√(n + 1) : ℝ) : ℂ)⁻¹ • coherentVector n z
-
-private theorem norm_sq_inv_sqrt (n : ℕ) : ‖((√(n + 1) : ℝ) : ℂ)⁻¹‖ ^ 2 = (n + 1 : ℝ)⁻¹ := by
-  rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_pow,
-    Real.sq_sqrt (by positivity)]
 
 /-- The norm of a combination of normalized kernels. -/
 private theorem norm_sq_sum_unitVector (n : ℕ) (Λ : Finset ℂ) (a : ℂ → ℂ) :
@@ -51,19 +36,8 @@ private theorem norm_sq_sum_unitVector (n : ℕ) (Λ : Finset ℂ) (a : ℂ → 
       ((√(n + 1) : ℝ) : ℂ)⁻¹ • ∑ w ∈ Λ, a w • coherentVector n w := by
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun w _ ↦ smul_comm _ _ _
-  have h2 : ∀ z, ‖inner ℂ (coherentVector n z) (∑ w ∈ Λ, a w • coherentVector n w)‖ ^ 2 =
-      (n + 1) ^ 2 * ‖∑ w ∈ Λ, a w * coh z w ^ n‖ ^ 2 := fun z ↦ by
-    have : inner ℂ (coherentVector n z) (∑ w ∈ Λ, a w • coherentVector n w) =
-        (n + 1 : ℂ) * ∑ w ∈ Λ, a w * coh z w ^ n := by
-      rw [inner_sum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun w _ ↦ ?_
-      rw [inner_smul_right, inner_coherentVector, mul_left_comm]
-    have hn : ‖(n + 1 : ℂ)‖ = n + 1 := by exact_mod_cast Complex.norm_natCast (n + 1)
-    rw [this, norm_mul, mul_pow, hn]
-  rw [h1, norm_smul, mul_pow, norm_sq_inv_sqrt,
-    ← (isCoherent_coherentVector n).integral_norm_sq]
-  simp only [h2]
-  rw [integral_const_mul, sq, ← mul_assoc, inv_mul_cancel_left₀ hN]
+  rw [h1, norm_smul, mul_pow, norm_sq_inv_sqrt, norm_sq_sum_smul_coherentVector, sq,
+    ← mul_assoc, inv_mul_cancel_left₀ hN]
 
 /-- The cost of the plans built with vectors `g` of norm at most `A^{-1/2}`, by (2.3). -/
 private theorem sum_cost_le {n : ℕ} {Λ : Finset ℂ} {A : ℝ}
@@ -110,24 +84,6 @@ private theorem continuous_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1)
   continuous_const.mul ((continuous_const.inner (continuous_coherentVector n)).mul
     ((continuous_coherentVector n).inner continuous_const))
 
-private theorem integrable_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1))) (c : ℂ) :
-    Integrable (fun y ↦
-      c * (inner ℂ g (coherentVector n y) * inner ℂ (coherentVector n y) v)) sphereMeasure := by
-  obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ y, ‖coherentVector n y‖ ≤ M := ⟨√(n + 1), fun y ↦
-    Real.le_sqrt_of_sq_le ((isCoherent_coherentVector n).norm_sq y).le⟩
-  refine Integrable.of_bound (continuous_plan n g v c).aestronglyMeasurable
-    (‖c‖ * ((‖g‖ * M) * (M * ‖v‖))) (ae_of_all _ fun y ↦ ?_)
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM y)
-  rw [norm_mul, norm_mul]
-  gcongr
-  · exact (norm_inner_le_norm _ _).trans (by gcongr; exact hM y)
-  · exact (norm_inner_le_norm _ _).trans (by gcongr; exact hM y)
-
-private theorem integral_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1))) (c : ℂ) :
-    ∫ y, c * (inner ℂ g (coherentVector n y) * inner ℂ (coherentVector n y) v) ∂sphereMeasure =
-      c * inner ℂ g v := by
-  rw [integral_const_mul, (isCoherent_coherentVector n).integral_eq]
-
 /-- The transport estimate from the lower frame inequality of the kernels alone (p. 379). -/
 private theorem transport_of_frame {n : ℕ} {Λ : Finset ℂ} {L : ℝ} (hL : 0 < L)
     (h : ∀ F, IsSection n F → L * ∫ z, ‖F z‖ ^ 2 ∂sphereMeasure ≤ ∑ z ∈ Λ, ‖F z‖ ^ 2) :
@@ -164,9 +120,9 @@ private theorem transport_of_frame {n : ℕ} {Λ : Finset ℂ} {L : ℝ} (hL : 0
     simp [hw]
   have hint : ∀ a ∈ Λ, Integrable (w a) sphereMeasure := fun a ha ↦ by
     rw [hwi ⟨a, ha⟩]
-    exact integrable_plan _ _ _ _
+    exact (isCoherent_coherentVector n).integrable_plan _ _ _
   have hwint : ∀ a ∈ Λ, ∫ y, w a y ∂sphereMeasure = ((c' a / (n + 1) : ℝ) : ℂ) := fun a ha ↦ by
-    rw [hwi ⟨a, ha⟩, integral_plan, unitVector, hgc, hcc ⟨a, ha⟩]
+    rw [hwi ⟨a, ha⟩, (isCoherent_coherentVector n).integral_plan, unitVector, hgc, hcc ⟨a, ha⟩]
     push_cast
     ring
   have hwsum : ∀ y, ∑ a ∈ Λ, w a y = 1 := fun y ↦ by
@@ -239,9 +195,9 @@ private theorem transport_of_riesz {n : ℕ} {Λ : Finset ℂ} (hne : Λ.Nonempt
     simp [hw]
   have hint : ∀ a ∈ Λ, Integrable (w a) sphereMeasure := fun a ha ↦ by
     rw [hwi ⟨a, ha⟩]
-    exact integrable_plan _ _ _ _
+    exact (isCoherent_coherentVector n).integrable_plan _ _ _
   have hwint : ∀ a ∈ Λ, ∫ y, w a y ∂sphereMeasure = (((Λ.card : ℝ)⁻¹ : ℝ) : ℂ) := fun a ha ↦ by
-    rw [hwi ⟨a, ha⟩, integral_plan, unitVector, hgk]
+    rw [hwi ⟨a, ha⟩, (isCoherent_coherentVector n).integral_plan, unitVector, hgk]
     push_cast
     ring
   have hwsum : ∀ y, ∑ a ∈ Λ, w a y = ((q y / Λ.card : ℝ) : ℂ) := fun y ↦ by
@@ -521,20 +477,6 @@ theorem proposition2_2_sampling {Z : ℕ → Finset ℂ} (h : IsSampling Z) :
   obtain ⟨δ, hδ, -, C', -, n₀, hn₀, H⟩ := exists_transport_of_isSamplingAt hC
   exact ⟨δ, hδ, C', n₀, hn₀, fun n hn ↦ H n hn _ (h n (hn₀.trans hn))⟩
 
-/-- The Kantorovich–Wasserstein distance for the chordal distance is symmetric. -/
-private theorem wasserstein_chord_comm_le (μ ν : Measure ℂ) :
-    wasserstein chord μ ν ≤ wasserstein chord ν μ := by
-  refine le_iInf fun ρ ↦ le_iInf₂ fun h1 h2 ↦ ?_
-  have hd : Measurable fun p : ℂ × ℂ ↦ ENNReal.ofReal (chord p.1 p.2) :=
-    ENNReal.measurable_ofReal.comp continuous_chord.measurable
-  refine (iInf_le_of_le (ρ.map Prod.swap) (iInf₂_le_of_le ?_ ?_ (le_of_eq ?_)))
-  · rw [Measure.map_map measurable_fst measurable_swap]
-    exact h2
-  · rw [Measure.map_map measurable_snd measurable_swap]
-    exact h1
-  · rw [lintegral_map hd measurable_swap]
-    simp only [Prod.fst_swap, Prod.snd_swap, chord_comm]
-
 /-- The error term `L * ofReal (C / √n)` of the transport estimates tends to zero. -/
 private theorem tendsto_error (L : ℝ≥0) (C : ℝ) :
     Tendsto (fun n : ℕ ↦ (L : ℝ≥0∞) * ENNReal.ofReal (C / √n)) atTop (𝓝 0) := by
@@ -582,7 +524,8 @@ theorem theorem2_1_sampling {Z : ℕ → Finset ℂ} (h : IsSampling Z) :
       exact div_le_div₀ hd.le ((hc z hz).2.trans (by linarith)) hn0 (by linarith)
     have h1 : I ≤ ∫⁻ x, f x ∂α + L * ENNReal.ofReal (C / √n) :=
       (lintegral_le_add_wasserstein_chord sphereMeasure α hf).trans (add_le_add le_rfl
-        (mul_le_mul_right ((wasserstein_chord_comm_le _ _).trans hW) _))
+        (mul_le_mul_right
+          ((wasserstein_comm continuous_chord.measurable chord_comm _ _).trans_le hW) _))
     have h2 : K * ∫⁻ x, f x ∂α ≤ ∫⁻ x, f x ∂pointMeasure n (Z n) := by
       refine (mul_le_mul_right (lintegral_mono' hαμ le_rfl) _).trans_eq ?_
       have hK : K * ENNReal.ofReal (1 - d) = 1 := by

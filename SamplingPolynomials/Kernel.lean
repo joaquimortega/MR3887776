@@ -10,8 +10,8 @@ public import SamplingPolynomials.Sections
 /-!
 # Auxiliary facts on the normalized kernel
 
-Continuity, integrability and the moments of `‖coh z w‖` in the second variable, used in the
-modules `Counting` and `Strict`.
+Continuity, integrability and the moments of `‖coh z w‖` in the second variable, used from
+`Counting` on.
 -/
 
 public section
@@ -47,7 +47,7 @@ theorem chord_sq_le_one (z w : ℂ) : chord z w ^ 2 ≤ 1 :=
 
 /-- A bounded continuous function is integrable for a finite measure. -/
 theorem integrable_of_continuous_of_norm_le {X E : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    [OpensMeasurableSpace X] [SecondCountableTopology X] {μ : Measure X} [IsFiniteMeasure μ]
+    [OpensMeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
     [NormedAddCommGroup E] [SecondCountableTopology E]
     {f : X → E} (hf : Continuous f) {M : ℝ} (hM : ∀ z, ‖f z‖ ≤ M) : Integrable f μ :=
   .of_bound hf.aestronglyMeasurable M (.of_forall hM)

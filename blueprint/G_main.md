@@ -16,4 +16,4 @@ To avoid repeating the estimate, prove first both statements from the frame/Ries
 * For interpolation, `A = 1 / C` is used also at the first level (`(n + 1) / (C n) ≥ 1 / C`).
 * In the sampling half of Theorem 2.1 the factor `(n + 1) / n` is not needed: `αₙ ≤ (1 - δ) μₙ`
   and the limit inferior is at least `(1 - δ)⁻¹ dS = (1 + δ / (1 - δ)) dS`. The symmetry of the
-  chordal `wasserstein` is proved in `Main`.
+  chordal `wasserstein` is `wasserstein_comm`, in `Transport`.
