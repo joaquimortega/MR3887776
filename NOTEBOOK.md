@@ -14,15 +14,17 @@ J. Ortega-Cerdà, *Sampling and interpolating sequences in finite dimensional sp
 - **E-09, p. 382 and 383.** In Definition 3.2 and in the identity for the roots of unity `a_j` must be inside the sum: `|∑_j a_j(…)|²`; and the left side of the identity is `2π∑|a_j|²` (printed `a_n`).
 - **E-10, p. 384, (3.1).** The inequality needs a constant that depends on the family: `≤ C/(n+1) ∬ …`.
 - **E-11, p. 385.** In the third line of the computation of `Tr(T_f∘T_{f̄})` the first conjugate kernel is `K(x,y)`, not `K(y,w)`.
-- **E-12, p. 385.** `T²_{|z|}` should be `T_{|z|²}` (twice), and the traces in the last display are for `f = z`.
+- **E-12, p. 385.** Notation: `T²_{|z|}` stands for `T_{|z|²}` (twice; on the circle both are the identity), and the traces in the last display are for `f = z`.
 - **E-13, p. 383–384.** `K_n(x,y) = (1-(x̄y)^{n+1})/(1-x̄y)` is the kernel at `x` as a function of `y`; with this convention `g_λ` has to be conjugated in `ρ_n` and in `β_n`. (In `σ_n` it changes nothing: `⟨g_λ,κ_λ⟩` is real by Lemma 2.3.) (On p. 376 the kernel is holomorphic in the first variable.)
 - **E-14, p. 384.** `T_φ(x) = ∫K(x,y)φ(y)f(y)` should be `T_φ(f)(x) = …`.
 - **E-15, p. 375, 377.** In Section 1 the generation `𝒵(n)` has `m_n+1` points (`j = 0,…,m_n`; on p. 375 also `j = 1,…,m_n`), in Section 2 `m_n = #𝒵(n)`.
 - **E-16, p. 377, 379.** `μ_n` is defined with `1/n` in Theorem 2.1 and with `1/(n+1)` on p. 379. The limits are the same.
-- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality"; p. 383 a parenthesis that is not closed ("(the complex one in `H_n` and this one in `H_𝕋`"), and `λ ∈ S_n` for `λ ∈ 𝒵(n)`; p. 375 "set of uniqueness" (sets); p. 381 `dν = (1/#Λ_n)h_n(x)dS(z)` (`dS(x)`) and `|D(z,R/√n)|` for `S(D(z,R/√n))`; p. 382 "a la Hormander" (Hörmander); p. 385 "readibility".
+- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality"; p. 383 a parenthesis that is not closed ("(the complex one in `H_n` and this one in `H_𝕋`"), and `λ ∈ S_n` for `λ ∈ 𝒵(n)`; p. 375 "set of uniqueness" (sets); p. 381 `dν = (1/#Λ_n)h_n(x)dS(z)` (`dS(x)`) and `|D(z,R/√n)|` for `S(D(z,R/√n))`; p. 382 "a la Hormander" (Hörmander); p. 385 "readibility"; p. 377 "interpolation.."; p. 384 `∫_T` for `∫_𝕋`.
 - **E-18, p. 382, Definitions 3.1 and 3.2.** "there is a constant `C > 0` such that, for each `n`" is missing (as in Definitions 1.1 and 1.2).
 - **E-19, p. 383.** In "`|z_i-z_j| ≥ δ/n` for all `z_i,z_j ∈ 𝒵(n)`", `z_i ≠ z_j` is missing.
 - **E-20, p. 384.** In the bound of `I²` the measure `dν(x)` is missing.
+- **E-21, p. 381, "In the other direction".** If the density is smaller than one, there is `R` such that the inequality holds for all `n ≥ n₀`, not for all `n` (the same as in E-02). And "if `Λ` is separated" should be "if `𝒵` is separated"; the separation is not needed here.
+- **E-22, p. 378.** In "the Proposition implies the theorem" the last inequality needs `h ≥ 0`.
 
 ## Clarifications
 - **C-01, p. 376.** The reduction to separated families is quoted from Seip. It is proved here: interpolating families are separated, and sampling families contain a separated sampling family. The formalized theorems do not need the hypothesis of separation: the Bessel inequality, which is part of both definitions, is enough.
@@ -34,7 +36,10 @@ J. Ortega-Cerdà, *Sampling and interpolating sequences in finite dimensional sp
 - **C-07, p. 379, sampling.** The estimate also uses `m_n ≤ Cn`, which follows from the left inequality of Definition 1.1.
 - **C-08.** In the formalization `𝒵(n)` is a finite set: there are no repeated points, and it can be empty.
 - **C-09, Proposition 2.4.** The family is said to be in `Ĉ`, but the definitions are for points of `ℂ`; the formalization has points of `ℂ`.
-- **C-10, end of Section 2.1.** The density conditions are for `n → ∞`, so they can give interpolation or sampling only for the generations `n ≥ n₀`. Lower density, not defined in the paper: `D⁻(𝒵) = liminf_{R→∞} liminf_{n→∞} inf_z #(𝒵(n)∩D(z,R/√n))/((n+1)S(D(z,R/√n)))`. The sufficiency is quoted from [16]; both proofs are written in `blueprint/J_sufficiency.md`.
+- **C-10, end of Section 2.1.** The density conditions are for `n → ∞`, so they can give interpolation or sampling only for the generations `n ≥ n₀`. Lower density, not defined in the paper: `D⁻(𝒵) = liminf_{R→∞} liminf_{n→∞} inf_z #(𝒵(n)∩D(z,R/√n))/((n+1)S(D(z,R/√n)))`. The sufficiency is quoted from [16]; the necessity of `D⁻(𝒵) > 1` for sampling is not in the paper and is not formalized; both proofs are written in `blueprint/J_sufficiency.md`.
+
+- **C-11, p. 382.** In `𝒵((1±ε)n)` an integer part is understood: `𝒵(⌊(1+ε)n⌋)` and `𝒵(⌈(1-ε)n⌉)` in the formalization.
+- **C-12, (2.2).** It is stated for every metric space. It is proved here for compact metric spaces and for `ℂ` with the chordal distance, the cases that are used.
 
 ## Changes in the proofs
 - **P-01, Section 2.1.** That `𝒵((1±ε)n)` is still interpolating or sampling is quoted from [11], where it is proved with weak limits of the families (Beurling's method). The proof here is different and stays in the spaces `H_n`: localization with the windows `|c(z,w)|^{2m}c(z,w)^k`, `c(z,w) = (1+zw̄)/(√(1+|z|²)√(1+|w|²))`, `m = θn`, `k = εn`, an average over `w`, and Schur's test. It gives explicit constants and all `n` at once (`blueprint/F_strict.md`).

@@ -18,26 +18,26 @@ All the results of the paper, with complete proofs: no `sorry`, no axioms beyond
 | Theorem 2.1: `liminf μ_n ≥ (1+δ)dS` for sampling, `limsup μ_n ≤ (1-δ)dS` for interpolating families | `theorem2_1_sampling`, `theorem2_1_interpolation` | `Main.lean` |
 | Proposition 2.2 with `δ = 0`, for all `n ≥ 1` | `proposition2_2_interpolation_weak`, `proposition2_2_sampling_weak` | `Main.lean` |
 | Proposition 2.2 with `δ > 0`, for `n ≥ n₀` | `proposition2_2_interpolation`, `proposition2_2_sampling` | `Main.lean` |
-| Lemma 2.3: `⟨xₙ, yₙ⟩ ∈ [0,1]` for a frame and its dual frame | `lemma2_3` | `Frames.lean` |
+| Lemma 2.3: `⟨xₙ, yₙ⟩ ∈ [0,1]` for a frame and its dual frame; existence of the frame operator | `lemma2_3`, `IsFrame.exists_isFrameOperator` | `Frames.lean` |
 | Proposition 2.4, also with a strict inequality; `D⁺(𝒵) < 1` | `proposition2_4`, `proposition2_4_strict`, `IsInterpolating.upperDensity_lt_one` | `Density.lean` |
 | The other direction, p. 381–382 | `exists_transport_of_discs`, `exists_transport_of_upperDensity_lt_one` | `Density.lean` |
 | p. 383: the roots of unity are sampling and interpolating for `H_𝕋`; no family is both for `H_n` | `rootsFamily_isSampling_and_isInterpolating`, `not_isSampling_and_isInterpolating` | `Circle.lean`, `Main.lean` |
 | Theorem 3.3 | `theorem3_3_sampling`, `theorem3_3_interpolation` | `Circle.lean` |
-| (3.1) | `sum_integral_le_integral_offDiagonal` | `Circle.lean` |
+| (3.1), from Bessel's inequality in place of the separation | `sum_integral_le_integral_offDiagonal` | `Circle.lean` |
 | Proposition 3.4: `∬ \|f(x)-f(y)\|²\|K(x,y)\|² = Tr(2T_{\|f\|²} - T_fT_{f̄} - T_{f̄}T_f)`, `dim H < ∞` | `proposition3_4` | `Toeplitz.lean` |
 | Section 1: number of points; reformulation of the interpolation property | `IsSamplingAt.le_card`, `IsInterpolatingAt.card_le`, `isInterpolating_iff_solves` | `Sections.lean`, `Separation.lean` |
 | Section 2: the kernels, (2.1), the rotations | `scalarProduct_bergmanKernel`, `scalarProduct_normalizedKernel`, `norm_bergmanKernel_div`, `chord_mobius`, `measurePreserving_mobius`, `lintegral_comp_chord` | `Sections.lean`, `Chordal.lean` |
-| (2.2) and the duality of Kantorovich and Rubinstein | `wasserstein_eq_complexWasserstein`, `wasserstein_eq_iSup`, and the versions with `chord` | `Transport.lean` |
+| (2.2) and the duality of Kantorovich and Rubinstein, for compact metric spaces and for `ℂ` with the chordal distance | `wasserstein_eq_complexWasserstein`, `wasserstein_eq_iSup`, and the versions with `chord` | `Transport.lean` |
 
 The results that the paper quotes from other papers are proved too:
 
 | Quoted result | Lean | File |
 |---|---|---|
 | p. 376: the two forms of separation; interpolating families are separated; a sampling family contains a separated one (Seip) | `isUniformlySeparated_iff`, `IsInterpolating.isUniformlySeparated`, `IsSampling.exists_separated` | `Separation.lean` |
-| Section 2.1: `𝒵((1+ε)n)` is interpolating and `𝒵((1-ε)n)` is sampling (Gröchenig, Ortega-Cerdà, Romero) | `IsInterpolating.exists_shift`, `IsSampling.exists_shift` | `Strict.lean` |
+| Section 2.1: `𝒵((1+ε)n)` is interpolating and `𝒵((1-ε)n)` is sampling, with integer parts (Gröchenig, Ortega-Cerdà, Romero) | `IsInterpolating.exists_shift`, `IsSampling.exists_shift` | `Strict.lean` |
 | Section 2.1: the strict density conditions are sufficient, for `n ≥ n₀` (Lev, Ortega-Cerdà) | `isInterpolatingAt_of_upperDensity_lt_one`, `isSamplingAt_of_one_lt_lowerDensity` | `SufficiencyInterpolation.lean`, `SufficiencySampling.lean` |
 
-Not formalized: the history of the problem in the Introduction, and what the paper says about other spaces (line bundles on complex manifolds, algebraic varieties, the characterization of the families that are sampling and interpolating for `H_𝕋`).
+Not formalized: the history of the problem in the Introduction, and what the paper says about other spaces (line bundles on complex manifolds, algebraic varieties, the characterization of the families that are sampling and interpolating for `H_𝕋`). The paper does not define the lower density `D⁻`, and does not say that `D⁻(𝒵) > 1` is necessary for sampling; this is not formalized.
 
 ## Statements
 
@@ -72,7 +72,7 @@ Not formalized: the history of the problem in the Introduction, and what the pap
 
 ## Building
 
-Lean `v4.37.0-rc2`, Mathlib `a7bad5ae`, [Tau Ceti](https://github.com/TauCetiProject/TauCeti) `b1f62893`, AnalysisToolkit `v0.3.0` (a private library of the same author; Mathlib and Tau Ceti come through it).
+Lean `v4.37.0-rc2`, Mathlib `a7bad5ae`, [Tau Ceti](https://github.com/TauCetiProject/TauCeti) `b1f62893`, AnalysisToolkit `v0.3.0` (a private library of the same author; Mathlib and Tau Ceti come through it). Because of this library the project can be built only with access to it; `SamplingPolynomialsChallenge.lean` needs only Mathlib.
 
 ```sh
 lake exe cache get

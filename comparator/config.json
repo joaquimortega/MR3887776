@@ -10,6 +10,7 @@
     "SamplingPolynomials.theorem2_1_interpolation",
     "SamplingPolynomials.not_isSampling_and_isInterpolating",
     "SamplingPolynomials.lemma2_3",
+    "SamplingPolynomials.IsFrame.exists_isFrameOperator",
     "SamplingPolynomials.proposition2_4_strict",
     "SamplingPolynomials.proposition2_4",
     "SamplingPolynomials.IsInterpolating.upperDensity_lt_one",
