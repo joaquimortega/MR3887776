@@ -79,15 +79,15 @@ section Test
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
-/-- The integrals of a bounded Lipschitz function are close if the measures are close (p. 378). -/
-theorem lintegral_le_add_wasserstein [SecondCountableTopology X] (μ ν : Measure X)
+/-- The integrals of a Lipschitz function are close if the measures are close (p. 378). -/
+theorem lintegral_le_add_wasserstein (μ ν : Measure X)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : X → ℝ≥0} {L : ℝ≥0}
     (hf : LipschitzWith L f) :
     ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν + L * wasserstein dist μ ν := by
   sorry
 
 /-- It is enough to test `LiminfGE` with nonnegative bounded Lipschitz functions. -/
-theorem liminfGE_of_lipschitz {μs : ℕ → Measure X} {μ : Measure X} [IsFiniteMeasure μ]
+theorem liminfGE_of_lipschitz {μs : ℕ → Measure X} {μ : Measure X}
     (h : ∀ f : X → ℝ≥0, (∃ L, LipschitzWith L f) → (∃ B, ∀ x, f x ≤ B) →
       ∫⁻ x, f x ∂μ ≤ liminf (fun n ↦ ∫⁻ x, f x ∂μs n) atTop) : LiminfGE μs μ := by
   sorry
@@ -109,7 +109,7 @@ theorem lintegral_le_add_wasserstein_chord (μ ν : Measure ℂ) [IsProbabilityM
   sorry
 
 /-- It is enough to test `LiminfGE` with functions that are Lipschitz for the chordal distance. -/
-theorem liminfGE_of_chord {μs : ℕ → Measure ℂ} {μ : Measure ℂ} [IsFiniteMeasure μ]
+theorem liminfGE_of_chord {μs : ℕ → Measure ℂ} {μ : Measure ℂ}
     (h : ∀ (f : ℂ → ℝ≥0) (L : ℝ≥0), (∀ z w, |(f z : ℝ) - f w| ≤ L * chord z w) →
       (∃ B, ∀ x, f x ≤ B) → ∫⁻ x, f x ∂μ ≤ liminf (fun n ↦ ∫⁻ x, f x ∂μs n) atTop) :
     LiminfGE μs μ := by

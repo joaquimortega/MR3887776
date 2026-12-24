@@ -15,20 +15,24 @@ J. Ortega-Cerdà, *Sampling and interpolating sequences in finite dimensional sp
 - **E-10, p. 384, (3.1).** The inequality needs a constant that depends on the family: `≤ C/(n+1) ∬ …`.
 - **E-11, p. 385.** In the third line of the computation of `Tr(T_f∘T_{f̄})` the first conjugate kernel is `K(x,y)`, not `K(y,w)`.
 - **E-12, p. 385.** `T²_{|z|}` should be `T_{|z|²}` (twice), and the traces in the last display are for `f = z`.
-- **E-13, p. 383–384.** `K_n(x,y) = (1-(x̄y)^{n+1})/(1-x̄y)` is the kernel at `x` as a function of `y`; with this convention `g_λ` has to be conjugated in `ρ_n` and in its two marginals. (On p. 376 the kernel is holomorphic in the first variable.)
+- **E-13, p. 383–384.** `K_n(x,y) = (1-(x̄y)^{n+1})/(1-x̄y)` is the kernel at `x` as a function of `y`; with this convention `g_λ` has to be conjugated in `ρ_n` and in `β_n`. (In `σ_n` it changes nothing: `⟨g_λ,κ_λ⟩` is real by Lemma 2.3.) (On p. 376 the kernel is holomorphic in the first variable.)
 - **E-14, p. 384.** `T_φ(x) = ∫K(x,y)φ(y)f(y)` should be `T_φ(f)(x) = …`.
 - **E-15, p. 375, 377.** In Section 1 the generation `𝒵(n)` has `m_n+1` points (`j = 0,…,m_n`; on p. 375 also `j = 1,…,m_n`), in Section 2 `m_n = #𝒵(n)`.
 - **E-16, p. 377, 379.** `μ_n` is defined with `1/n` in Theorem 2.1 and with `1/(n+1)` on p. 379. The limits are the same.
-- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality"; p. 383 a parenthesis that is not closed ("(the complex one in `H_n` and this one in `H_𝕋`"), and `λ ∈ S_n` for `λ ∈ 𝒵(n)`; p. 385 "readibility".
+- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality"; p. 383 a parenthesis that is not closed ("(the complex one in `H_n` and this one in `H_𝕋`"), and `λ ∈ S_n` for `λ ∈ 𝒵(n)`; p. 382 "a la Hormander" (Hörmander); p. 385 "readibility".
+- **E-18, p. 382, Definitions 3.1 and 3.2.** "there is a constant `C > 0` such that, for each `n`" is missing (as in Definitions 1.1 and 1.2).
+- **E-19, p. 383.** In "`|z_i-z_j| ≥ δ/n` for all `z_i,z_j ∈ 𝒵(n)`", `z_i ≠ z_j` is missing.
+- **E-20, p. 384.** In the bound of `I²` the measure `dν(x)` is missing.
 
 ## Clarifications
 - **C-01, p. 376.** The reduction to separated families is quoted from Seip. It is proved here: interpolating families are separated, and sampling families contain a separated sampling family. The formalized theorems do not need the hypothesis of separation: the Bessel inequality, which is part of both definitions, is enough.
 - **C-02, p. 375.** The reformulation of the interpolation property has only one inequality. The other one (the upper inequality of Definition 1.2) follows because the property implies separation. Proved here.
 - **C-03, Theorem 2.1.** `liminf μ_n ≥ (1+δ)dS` means `liminf ∫h dμ_n ≥ (1+δ)∫h dS` for every continuous `h ≥ 0`; for `limsup`, for every bounded continuous `h ≥ 0` on `ℂ` (no condition at infinity is needed).
-- **C-04, Proposition 3.4.** The proof computes the traces one by one, and they are finite only if `∬|f(y)|²|K(x,y)|² < ∞`; for `f = 1` this says `dim H < ∞`. The formalized statement is for `H` of finite dimension, the case that is used.
+- **C-04, Proposition 3.4.** The proof computes the traces one by one, and they are finite only if `∬|f(y)|²|K(x,y)|² < ∞`; for `f = 1` this says `dim H < ∞`. The formalized statement is for `H` of finite dimension, the case that is used. It is also understood that `H` is a subspace of `L²` with its norm.
 - **C-05, Theorem 3.3.** The separation of the points is used in the paper only for (3.1). The Bessel inequality, which is part of both definitions, gives it; so the theorem holds without this hypothesis.
 - **C-06, p. 385, interpolation on the circle.** With the argument of the paper the bound is `W ≤ C/√m_n`, which is enough for the theorem.
 - **C-07, p. 379, sampling.** The estimate also uses `m_n ≤ Cn`, which follows from the left inequality of Definition 1.1.
+- **C-08.** In the formalization `𝒵(n)` is a finite set: there are no repeated points, and it can be empty.
 
 ## Changes in the proofs
 - **P-01, Section 2.1.** That `𝒵((1±ε)n)` is still interpolating or sampling is quoted from [11], where it is proved with weak limits of the families (Beurling's method). The proof here is different and stays in the spaces `H_n`: localization with the windows `|c(z,w)|^{2m}c(z,w)^k`, `c(z,w) = (1+zw̄)/(√(1+|z|²)√(1+|w|²))`, `m = θn`, `k = εn`, an average over `w`, and Schur's test. It gives explicit constants and all `n` at once (`blueprint/F_strict.md`).

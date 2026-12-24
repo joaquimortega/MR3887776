@@ -3,7 +3,7 @@
 
 **`lemma2_3`** is the proof of the paper. `v = T(yₖ)=xₖ`: `xₖ = ∑ₙ ⟨xₙ,yₖ⟩ xₙ`; scalar product with `yₖ`: `⟨yₖ,xₖ⟩ = ∑ₙ |⟨xₙ,yₖ⟩|² ≥ |⟨xₖ,yₖ⟩|²`. So it is real, `r ≥ r²`, hence `r ∈ [0,1]`.
 **`norm_sq_dual_le`**: `A‖yₖ‖² ≤ ∑ₙ|⟨xₙ,yₖ⟩|² = ⟨yₖ,xₖ⟩ ≤ 1`.
-**`hasSum_inner_mul_inner`**: `v = T w`, `w = T⁻¹v`: `v = ∑⟨xᵢ,w⟩xᵢ`, and `⟨xᵢ,w⟩ = ⟨T yᵢ,w⟩ = ⟨yᵢ,T w⟩ = ⟨yᵢ,v⟩`. Take the product with `u`.
+**`hasSum_inner_mul_inner`**: (`T` is the operator of `exists_isFrameOperator`, by uniqueness of sums.) `v = T w`, `w = T⁻¹v`: `v = ∑⟨xᵢ,w⟩xᵢ`, and `⟨xᵢ,w⟩ = ⟨T yᵢ,w⟩ = ⟨yᵢ,T w⟩ = ⟨yᵢ,v⟩`. Take the product with `u`.
 **`exists_dual_basis`**: the Gram map `G a = (⟨xᵢ, ∑ⱼ aⱼ xⱼ⟩)ᵢ` on `ℂ^ι` is injective (`⟨a,Ga⟩ = ‖∑aⱼxⱼ‖² ≥ A‖a‖²`), hence bijective; `yᵢ = ∑ⱼ cᵢⱼ xⱼ` with `⟨xₗ,yᵢ⟩ = δ`. For the norm: `y = ∑ aᵢyᵢ` lies in the span, `y = ∑ bⱼxⱼ`, and `‖y‖² = ⟨∑ bⱼxⱼ, ∑aᵢyᵢ⟩ = ∑ b̄ᵢaᵢ ≤ ‖b‖‖a‖ ≤ A^{-1/2}‖y‖‖a‖`. (Real version: `MR3805019/RealSampling/Hilbert/Kernel.lean`, `dual_basis_aux`.)
 **`sum_norm_inner_sq_le_iff`**: a matrix and its adjoint have the same norm. (→) `‖s‖² = ⟨s,∑aᵢxᵢ⟩ = ∑aᵢ⟨s,xᵢ⟩ ≤ ‖a‖ √B ‖s‖`, `s = ∑aᵢxᵢ`. (←) `aᵢ = ⟨xᵢ,v⟩`: `∑|aᵢ|² = ⟨∑ aᵢxᵢ, v⟩ ≤ √B ‖a‖ ‖v‖`.
 

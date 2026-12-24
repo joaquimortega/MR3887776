@@ -113,7 +113,7 @@ theorem exists_circle_transport_of_sampling {C : ℝ} (hC : 0 < C) :
 
 /-- The transport estimate for interpolation (p. 385). -/
 theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
-    ∃ C' : ℝ, 0 < C' ∧ ∀ n : ℕ, 1 ≤ n → ∀ Λ : Finset Circle, Λ.Nonempty →
+    ∃ C' : ℝ, 0 < C' ∧ ∀ (n : ℕ) (Λ : Finset Circle), Λ.Nonempty →
       IsCircleInterpolatingAt C n Λ → ∃ β : Measure Circle, IsProbabilityMeasure β ∧
         (Λ.card : ℝ≥0∞) • β ≤ ((n + 1 : ℕ) : ℝ≥0∞) • circleMeasure ∧
           wasserstein dist (pointMeasure Λ.card Λ) β ≤ ENNReal.ofReal (C' / √Λ.card) := by

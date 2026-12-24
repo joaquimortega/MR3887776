@@ -43,15 +43,16 @@ theorem IsFrame.exists_isFrameOperator [CompleteSpace H] {x : ι → H} {A B : �
     (hx : IsFrame x A B) : ∃ T : H →L[ℂ] H, IsFrameOperator x T ∧ Function.Bijective T := by
   sorry
 
-/-- **Lemma 2.3.** If `x` is a frame and `y` is the dual frame, `T yᵢ = xᵢ`, then
-`⟨xᵢ, yᵢ⟩ ∈ [0, 1]`. -/
-theorem lemma2_3 [CompleteSpace H] {x y : ι → H} {A B : ℝ} (hx : IsFrame x A B) {T : H →L[ℂ] H}
-    (hT : IsFrameOperator x T) (hy : ∀ i, T (y i) = x i) (i : ι) :
+/-- **Lemma 2.3.** If `T` is the frame operator of `x` and `y` is the dual frame, `T yᵢ = xᵢ`, then
+`⟨xᵢ, yᵢ⟩ ∈ [0, 1]`. (The frame inequalities are used only for the existence of `T` and `y`:
+`IsFrame.exists_isFrameOperator`.) -/
+theorem lemma2_3 {x y : ι → H} {T : H →L[ℂ] H} (hT : IsFrameOperator x T)
+    (hy : ∀ i, T (y i) = x i) (i : ι) :
     ∃ r : ℝ, inner ℂ (x i) (y i) = r ∧ 0 ≤ r ∧ r ≤ 1 := by
   sorry
 
 /-- The vectors of the dual frame satisfy `‖yᵢ‖² ≤ 1 / A`. -/
-theorem IsFrame.norm_sq_dual_le [CompleteSpace H] {x y : ι → H} {A B : ℝ} (hx : IsFrame x A B)
+theorem IsFrame.norm_sq_dual_le {x y : ι → H} {A B : ℝ} (hx : IsFrame x A B)
     {T : H →L[ℂ] H} (hT : IsFrameOperator x T) (hy : ∀ i, T (y i) = x i) (i : ι) :
     ‖y i‖ ^ 2 ≤ A⁻¹ := by
   sorry
@@ -115,7 +116,7 @@ theorem IsCoherent.exists_plan_of_riesz (h : IsCoherent V Φ D) {ι : Type*} [Fi
 
 /-- The transport plan for a frame `Φ xᵢ / √D` (p. 379), in terms of the dual frame `g`: the first
 marginal is given by `cᵢ = ⟨gᵢ, κᵢ⟩ ∈ [0, 1]` and the second one by `K(y, y) = D`. -/
-theorem IsCoherent.exists_plan_of_frame [FiniteDimensional ℂ E] (h : IsCoherent V Φ D) {ι : Type*}
+theorem IsCoherent.exists_plan_of_frame (h : IsCoherent V Φ D) {ι : Type*}
     [Fintype ι] {x : ι → X} {A : ℝ} (hA : 0 < A)
     (hx : ∀ u, A * ‖u‖ ^ 2 ≤ ∑ i, ‖inner ℂ (((√D : ℝ) : ℂ)⁻¹ • Φ (x i)) u‖ ^ 2) :
     ∃ (g : ι → E) (c : ι → ℝ), (∀ i, ‖g i‖ ^ 2 ≤ A⁻¹) ∧
