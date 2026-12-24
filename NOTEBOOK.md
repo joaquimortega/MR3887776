@@ -19,7 +19,7 @@ J. Ortega-Cerdà, *Sampling and interpolating sequences in finite dimensional sp
 - **E-14, p. 384.** `T_φ(x) = ∫K(x,y)φ(y)f(y)` should be `T_φ(f)(x) = …`.
 - **E-15, p. 375, 377.** In Section 1 the generation `𝒵(n)` has `m_n+1` points (`j = 0,…,m_n`; on p. 375 also `j = 1,…,m_n`), in Section 2 `m_n = #𝒵(n)`.
 - **E-16, p. 377, 379.** `μ_n` is defined with `1/n` in Theorem 2.1 and with `1/(n+1)` on p. 379. The limits are the same.
-- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality".
+- **E-17.** Misprints: p. 374 and 386 "Gröchening" (Gröchenig), "Steeger" (Steger), p. 374 "bandwith"; p. 376 "linear transformations" (linear fractional); p. 377 "where now the infimum is now taken"; p. 378 "Cauchy–Schwartz"; p. 382 "an strict inequality"; p. 383 a parenthesis that is not closed ("(the complex one in `H_n` and this one in `H_𝕋`"), and `λ ∈ S_n` for `λ ∈ 𝒵(n)`; p. 385 "readibility".
 
 ## Clarifications
 - **C-01, p. 376.** The reduction to separated families is quoted from Seip. It is proved here: interpolating families are separated, and sampling families contain a separated sampling family. The formalized theorems do not need the hypothesis of separation: the Bessel inequality, which is part of both definitions, is enough.
