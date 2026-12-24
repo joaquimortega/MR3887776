@@ -3,6 +3,7 @@ module
 public import SamplingPolynomials.Defs
 public import SamplingPolynomials.Chordal
 public import SamplingPolynomials.Frames
+public import SamplingPolynomials.Sphere
 public import SamplingPolynomials.Transport
 public import SamplingPolynomials.Sections
 public import SamplingPolynomials.Counting

@@ -9,3 +9,7 @@
 **Test functions** (p. 378 "Certainly the Proposition implies the theorem"). `lintegral_le_add_wasserstein`: for each plan `ρ`, `∫f dμ = ∫f(p.1)dρ ≤ ∫f(p.2)dρ + L∫d dρ`; infimum over `ρ` (if there is no plan with finite cost and `L=0`, `f` is constant).
 `liminfGE_of_lipschitz`: `F_j(x) = inf_y (min(f y, j) + j d(x,y))` is `j`-Lipschitz, bounded by `j`, and increases to `f`; monotone convergence. `limsupLE_of_lipschitz`: `sup_y (f y - j d(x,y))` decreases to `f`; dominated convergence. Copy from `MR3805019/RealSampling/Hilbert/Transport.lean` (there with a cut-off that is not needed here).
 The versions for `chord`: apply the metric ones to the plane with the metric induced by `j` (`MetricSpace.induced`, on a type synonym of `ℂ`; its topology is the usual one because `chord` is continuous and `d(z,w) → 0` implies `z → w`: `|z-w| = d N(z)N(w)`), or repeat the two proofs with `chord`.
+
+## Implementation notes
+* The metric versions of the test function lemmas are applied to the plane with a private `chordMetric : MetricSpace ℂ`, built with `MetricSpace.ofDistTopology`, so that the topology of `ℂ` does not change (no type synonym).
+* The sphere and the stereographic projection are in `SamplingPolynomials/Sphere.lean`.
