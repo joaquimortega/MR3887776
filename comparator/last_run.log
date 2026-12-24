@@ -1,0 +1,54 @@
+Resolving dependencies
+Building SamplingPolynomialsChallenge
+⚠ [18399/18401] Replayed SamplingPolynomialsChallenge
+warning: SamplingPolynomialsChallenge.lean:342:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:348:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:353:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:358:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:388:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:395:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:429:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:434:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:445:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:451:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:481:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:486:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:491:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:497:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:502:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:530:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:536:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:541:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:570:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:596:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:601:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:627:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:635:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:644:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:653:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:663:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:670:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:677:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:703:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:709:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:714:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:720:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:730:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:764:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:794:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:800:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:807:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:812:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:819:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:829:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:835:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:863:8: declaration uses `sorry`
+warning: SamplingPolynomialsChallenge.lean:895:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, SamplingPolynomials.proposition2_2_interpolation_weak, SamplingPolynomials.proposition2_2_sampling_weak, SamplingPolynomials.proposition2_2_interpolation, SamplingPolynomials.proposition2_2_sampling, SamplingPolynomials.theorem2_1_sampling, SamplingPolynomials.theorem2_1_interpolation, SamplingPolynomials.not_isSampling_and_isInterpolating, SamplingPolynomials.lemma2_3, SamplingPolynomials.IsFrame.exists_isFrameOperator, SamplingPolynomials.proposition2_4_strict, SamplingPolynomials.proposition2_4, SamplingPolynomials.IsInterpolating.upperDensity_lt_one, SamplingPolynomials.exists_transport_of_discs, SamplingPolynomials.exists_transport_of_upperDensity_lt_one, SamplingPolynomials.proposition3_4, SamplingPolynomials.sum_rootsFamily, SamplingPolynomials.integral_rootsFamily, SamplingPolynomials.rootsFamily_isSampling_and_isInterpolating, SamplingPolynomials.integral_offDiagonal_circle, SamplingPolynomials.theorem3_3_sampling, SamplingPolynomials.theorem3_3_interpolation, SamplingPolynomials.IsInterpolating.exists_shift, SamplingPolynomials.IsSampling.exists_shift, SamplingPolynomials.isUniformlySeparated_iff, SamplingPolynomials.isInterpolating_iff_solves, SamplingPolynomials.IsInterpolating.isUniformlySeparated, SamplingPolynomials.IsSampling.exists_separated, SamplingPolynomials.IsSamplingAt.le_card, SamplingPolynomials.IsInterpolatingAt.card_le, SamplingPolynomials.scalarProduct_bergmanKernel, SamplingPolynomials.scalarProduct_normalizedKernel, SamplingPolynomials.norm_bergmanKernel_div, SamplingPolynomials.chord_mobius, SamplingPolynomials.measurePreserving_mobius, SamplingPolynomials.lintegral_comp_chord, SamplingPolynomials.sphereMeasure_chordDisc, SamplingPolynomials.wasserstein_eq_iSup, SamplingPolynomials.wasserstein_eq_complexWasserstein, SamplingPolynomials.wasserstein_chord_eq_iSup, SamplingPolynomials.wasserstein_chord_eq_complexWasserstein, SamplingPolynomials.sum_integral_le_integral_offDiagonal, SamplingPolynomials.isInterpolatingAt_of_upperDensity_lt_one, SamplingPolynomials.isSamplingAt_of_one_lt_lowerDensity, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from SamplingPolynomialsChallenge
+Building SamplingPolynomialsSolution
+Build completed successfully (20680 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, SamplingPolynomials.proposition2_2_interpolation_weak, SamplingPolynomials.proposition2_2_sampling_weak, SamplingPolynomials.proposition2_2_interpolation, SamplingPolynomials.proposition2_2_sampling, SamplingPolynomials.theorem2_1_sampling, SamplingPolynomials.theorem2_1_interpolation, SamplingPolynomials.not_isSampling_and_isInterpolating, SamplingPolynomials.lemma2_3, SamplingPolynomials.IsFrame.exists_isFrameOperator, SamplingPolynomials.proposition2_4_strict, SamplingPolynomials.proposition2_4, SamplingPolynomials.IsInterpolating.upperDensity_lt_one, SamplingPolynomials.exists_transport_of_discs, SamplingPolynomials.exists_transport_of_upperDensity_lt_one, SamplingPolynomials.proposition3_4, SamplingPolynomials.sum_rootsFamily, SamplingPolynomials.integral_rootsFamily, SamplingPolynomials.rootsFamily_isSampling_and_isInterpolating, SamplingPolynomials.integral_offDiagonal_circle, SamplingPolynomials.theorem3_3_sampling, SamplingPolynomials.theorem3_3_interpolation, SamplingPolynomials.IsInterpolating.exists_shift, SamplingPolynomials.IsSampling.exists_shift, SamplingPolynomials.isUniformlySeparated_iff, SamplingPolynomials.isInterpolating_iff_solves, SamplingPolynomials.IsInterpolating.isUniformlySeparated, SamplingPolynomials.IsSampling.exists_separated, SamplingPolynomials.IsSamplingAt.le_card, SamplingPolynomials.IsInterpolatingAt.card_le, SamplingPolynomials.scalarProduct_bergmanKernel, SamplingPolynomials.scalarProduct_normalizedKernel, SamplingPolynomials.norm_bergmanKernel_div, SamplingPolynomials.chord_mobius, SamplingPolynomials.measurePreserving_mobius, SamplingPolynomials.lintegral_comp_chord, SamplingPolynomials.sphereMeasure_chordDisc, SamplingPolynomials.wasserstein_eq_iSup, SamplingPolynomials.wasserstein_eq_complexWasserstein, SamplingPolynomials.wasserstein_chord_eq_iSup, SamplingPolynomials.wasserstein_chord_eq_complexWasserstein, SamplingPolynomials.sum_integral_le_integral_offDiagonal, SamplingPolynomials.isInterpolatingAt_of_upperDensity_lt_one, SamplingPolynomials.isSamplingAt_of_one_lt_lowerDensity, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from SamplingPolynomialsSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
