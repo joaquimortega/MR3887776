@@ -4,3 +4,9 @@
 `proposition2_4`, `upperDensity_lt_one`: consequences (`limsup` over `R→∞`).
 **`exists_transport_of_discs`** (p. 381–382). Plan `ρ = m⁻¹∑δ_z×(1_{D(z,ρ)}(y)/S(D(z,ρ)))dS`; second marginal `dμ = m⁻¹#(Λ∩D(y,ρ))/ρ² dS(y)` (symmetry of `d`; if `R/√n > 1` the discs are the whole plane, `S = 1`, and the same plan works; the paper prints `∪` for `∩`); the density hypothesis at `y`. A positive plan: definition of `wasserstein`, cost `≤ ρ`.
 **`exists_transport_of_upperDensity_lt_one`**: `limsup_R limsup_n < q < 1`: some `R>0` with `limsup_n < q`, so for `n ≥ n₀` (and `n ≥ R²`) `discrepancy n (Z n) ρ < q = 1-δ`.
+
+## Implementation notes
+
+* The proofs are those of the review `rv2`. The test function of `proposition2_4_strict` is
+  `min(ηρ, (1 + η)ρ - d(·, z))⁺`, as above.
+* `exists_transport_of_discs` assumes `1 ≤ n` and no bound `R ≤ √n`.

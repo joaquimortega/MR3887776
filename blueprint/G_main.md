@@ -5,3 +5,15 @@ To avoid repeating the estimate, prove first both statements from the frame/Ries
 **Strict forms** (Section 2.1). Interpolation: `ε` from `exists_riesz_shift` with `l=1/C`, `B=2C`; `k=⌊εn⌋`, `N=n-k`. The points are a Riesz sequence in `H_N` with bound `1/(4C)`: the weak argument at level `N` gives `mβ ≤ (N+1)dS`, `W ≤ √(4C/(N+2)) ≤ √(8C/n)` (`N ≥ n/2`). `N+1 ≤ n-εn+2 ≤ (1-δ)(n+1)` with `δ=ε/2` for `n ≥ n₀ = ⌈4/ε⌉`. Sampling: `N=n+k`: `α = (N+1)⁻¹∑⟨g_z,κ_z⟩δ_z`, `c_z = (n+1)/(N+1)·⟨g_z,κ_z⟩ ≤ (n+1)/(n+εn) ≤ 1-δ` with `δ = ε/4`, `n₀ ≥ 2/ε` (`ε ≤ 1/2`).
 **Theorem 2.1** (p. 378–379). `liminfGE_of_chord`, `limsupLE_of_chord`; `f` Lipschitz and bounded. Interpolation: generations with `Z n = ∅` give `0`. Otherwise `∫f dμₙ = (m/n)∫f dαₙ ≤ (m/n)(∫f dβₙ + L W) ≤ ((1-δ)(n+1)/n)∫f dS + ((n+1)/n)L C'/√n`. Sampling: `μₙ ≥ ((n+1)/n)(1-δ)⁻¹αₙ ≥ (1+δ)αₙ` and `∫f dS ≤ ∫f dαₙ + L W`.
 **`not_isSampling_and_isInterpolating`**: from the strict forms, for `n` large: `m ≤ (1-δ)(n+1) < n+1 ≤ m` (total masses in `mβ ≤ (1-δ)(n+1)dS`; `Z n ≠ ∅` by sampling). The paper quotes it from [16].
+
+## Implementation notes
+
+* The estimates from the inequalities of the kernels alone are `transport_of_frame` and
+  `transport_of_riesz`; both give the bound `(m / (N + 1)) √(A⁻¹ / (N + 2))` or
+  `√(A⁻¹ / (N + 2))`. The frame one takes the inequality for sections, the Riesz one the
+  inequality for combinations of `coh z w ^ N`, the forms of `exists_frame_shift` and
+  `exists_riesz_shift`.
+* For interpolation, `A = 1 / C` is used also at the first level (`(n + 1) / (C n) ≥ 1 / C`).
+* In the sampling half of Theorem 2.1 the factor `(n + 1) / n` is not needed: `αₙ ≤ (1 - δ) μₙ`
+  and the limit inferior is at least `(1 - δ)⁻¹ dS = (1 + δ / (1 - δ)) dS`. The symmetry of the
+  chordal `wasserstein` is proved in `Main`.
