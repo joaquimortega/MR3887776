@@ -281,7 +281,7 @@ private theorem exists_orthonormalBasis_rootsFamily (n : ℕ) :
     refine orthonormal_iff_ite.2 fun z w ↦ ?_
     have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast n.succ_ne_zero
     simp only [v, inner_smul_left, inner_smul_right, map_inv₀, Complex.conj_ofReal,
-      inner_circleVector_rootsFamily z.2 w.2, Subtype.coe_inj]
+      inner_circleVector_rootsFamily z.property w.property, Subtype.coe_inj]
     split_ifs
     · rw [← mul_assoc, ← mul_inv, hs, inv_mul_cancel₀ hn]
     · simp
@@ -318,8 +318,8 @@ private theorem norm_sum_smul_rootsFamily (n : ℕ) (a : Circle → ℂ) :
   rw [h, ← b.sum_sq_norm_inner_right, ← Finset.sum_coe_sort (rootsFamily n) fun w ↦ ‖a w‖ ^ 2,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun w _ ↦ ?_
-  rw [b.orthonormal.inner_right_fintype, norm_mul, mul_pow, Complex.norm_real, Real.norm_of_nonneg (by positivity),
-    Real.sq_sqrt (by positivity)]
+  rw [b.orthonormal.inner_right_fintype, norm_mul, mul_pow, Complex.norm_real,
+    Real.norm_of_nonneg (by positivity), Real.sq_sqrt (by positivity)]
 
 /-- The quadrature formula of the roots of unity. -/
 theorem sum_rootsFamily (n : ℕ) {p : ℂ[X]} (hp : p.natDegree ≤ n) :
@@ -608,6 +608,116 @@ private theorem integral_plan (n : ℕ) (g v : EuclideanSpace ℂ (Fin (n + 1)))
       c * inner ℂ g v := by
   rw [integral_const_mul, (isCoherent_circleVector n).integral_eq]
 
+/-- The cost of a plan `w` which is `c` times the product of the two functions. -/
+private theorem sum_cost_plan_le {n : ℕ} {Λ : Finset Circle} {A B : ℝ}
+    {g : Λ → EuclideanSpace ℂ (Fin (n + 1))} (hg : ∀ i, ‖g i‖ ^ 2 ≤ A⁻¹)
+    (h : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2)
+    {w : Circle → Circle → ℂ} {c : ℂ}
+    (hw : ∀ i : Λ, w i = fun y ↦ c * (inner ℂ (g i) (circleVector n y) *
+      inner ℂ (circleVector n y) (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i))) :
+    ∑ a ∈ Λ, ∫ y, dist a y * ‖w a y‖ ∂circleMeasure ≤ ‖c‖ * (√(Λ.card / A) * √(4 * B)) := by
+  refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (sum_cost_le hg h) (norm_nonneg c))
+  rw [← Finset.sum_coe_sort, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← integral_const_mul]
+  refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+  simp only [hw]
+  rw [norm_mul, mul_left_comm]
+
+/-- The Bessel and frame inequalities of the kernels of a sampling family. -/
+private theorem bounds_of_sampling {C : ℝ} (hC : 0 < C) {n : ℕ} (hn : 1 ≤ n) {Λ : Finset Circle}
+    (h : IsCircleSamplingAt C n Λ) :
+    (∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ 2 * Real.pi * C * (n + 1) * ‖u‖ ^ 2) ∧
+    ∀ u : EuclideanSpace ℂ (Fin (n + 1)), Real.pi / C * ‖u‖ ^ 2 ≤
+      ∑ i : Λ, ‖inner ℂ (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) u‖ ^ 2 := by
+  classical
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hN : (0 : ℝ) < n + 1 := by positivity
+  rw [isCircleSamplingAt_iff] at h
+  set A : ℝ := Real.pi / C with hAdef
+  set B : ℝ := 2 * Real.pi * C with hBdef
+  have hbes : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2 := by
+    intro u
+    have h1 := (h u).1
+    rw [div_mul_eq_mul_div, div_le_iff₀ hn0, inv_mul_le_iff₀ hC] at h1
+    refine h1.trans ?_
+    have : 0 ≤ B * ‖u‖ ^ 2 := by rw [hBdef]; positivity
+    rw [hBdef] at this ⊢
+    nlinarith
+  have hfr : ∀ u : EuclideanSpace ℂ (Fin (n + 1)), A * ‖u‖ ^ 2 ≤
+      ∑ i : Λ, ‖inner ℂ (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) u‖ ^ 2 := by
+    intro u
+    simp only [inner_smul_left, norm_mul, RCLike.norm_conj, mul_pow, norm_sq_inv_sqrt]
+    rw [← Finset.mul_sum,
+      Finset.sum_coe_sort Λ fun z ↦ ‖inner ℂ (circleVector n z) u‖ ^ 2, le_inv_mul_iff₀ hN]
+    have h3 := (h u).2
+    rw [div_mul_eq_mul_div, le_div_iff₀ hn0] at h3
+    refine le_of_mul_le_mul_left (le_trans ?_ h3) hC
+    have h1 : C * ((n + 1) * (A * ‖u‖ ^ 2)) = (n + 1) * Real.pi * ‖u‖ ^ 2 := by
+      rw [hAdef]
+      field_simp
+    have h2 : (n + 1 : ℝ) * Real.pi ≤ 2 * Real.pi * n := by
+      nlinarith [mul_le_mul_of_nonneg_left hn1 Real.pi_pos.le]
+    rw [h1]
+    exact (mul_le_mul_of_nonneg_right h2 (sq_nonneg _)).trans_eq (by ring)
+  exact ⟨hbes, hfr⟩
+
+/-- The Riesz and Bessel inequalities of the kernels of an interpolating family. -/
+private theorem bounds_of_interpolating {C : ℝ} (hC : 0 < C) {n : ℕ} {Λ : Finset Circle}
+    (h : IsCircleInterpolatingAt C n Λ) :
+    (∀ a : Λ → ℂ, (2 * Real.pi * C)⁻¹ * ∑ i, ‖a i‖ ^ 2 ≤
+      ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2) ∧
+    ∀ u : EuclideanSpace ℂ (Fin (n + 1)), ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤
+      C / (2 * Real.pi) * (n + 1) * ‖u‖ ^ 2 := by
+  classical
+  have hN : (0 : ℝ) < n + 1 := by positivity
+  rw [isCircleInterpolatingAt_iff] at h
+  set A : ℝ := (2 * Real.pi * C)⁻¹ with hAdef
+  set B : ℝ := C / (2 * Real.pi) with hBdef
+  have hB : 0 ≤ B := by rw [hBdef]; positivity
+  have hriesz : ∀ a : Λ → ℂ,
+      A * ∑ i, ‖a i‖ ^ 2 ≤
+          ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 ∧
+        ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 ≤
+          B * ∑ i, ‖a i‖ ^ 2 := by
+    intro a
+    set a' : Circle → ℂ := fun z ↦ if h : z ∈ Λ then a ⟨z, h⟩ else 0 with ha'
+    have haa : ∀ i : Λ, a' i = a i := fun i ↦ by simp [ha']
+    have h1 : ∑ i, ‖a i‖ ^ 2 = ∑ w ∈ Λ, ‖a' w‖ ^ 2 := by
+      rw [← Finset.sum_coe_sort Λ fun w ↦ ‖a' w‖ ^ 2]
+      simp only [haa]
+    have h2 : ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 =
+        (n + 1 : ℝ)⁻¹ * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2 := by
+      have : ∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) =
+          ((√(n + 1) : ℝ) : ℂ)⁻¹ • ∑ w ∈ Λ, a' w • circleVector n w := by
+        rw [← Finset.sum_coe_sort Λ fun w ↦ a' w • circleVector n w, Finset.smul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by rw [haa, smul_comm]
+      rw [this, norm_smul, mul_pow, norm_sq_inv_sqrt]
+    have h3 := h a'
+    have h4 : 2 * Real.pi / (n + 1) * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2 =
+        2 * Real.pi * ((n + 1 : ℝ)⁻¹ * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2) := by ring
+    rw [h4, ← h1, ← h2] at h3
+    constructor
+    · rw [hAdef, mul_inv, mul_assoc, inv_mul_le_iff₀ (by positivity)]
+      exact h3.1
+    · rw [hBdef, div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm]
+      exact h3.2
+  have hbes : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2 := by
+    intro u
+    have h1 := (sum_norm_inner_sq_le_iff (x := fun i : Λ ↦
+      ((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) hB).2 (fun a ↦ (hriesz a).2) u
+    simp only [inner_smul_left, norm_mul, RCLike.norm_conj, mul_pow, norm_sq_inv_sqrt] at h1
+    rw [← Finset.mul_sum,
+      Finset.sum_coe_sort Λ fun z ↦ ‖inner ℂ (circleVector n z) u‖ ^ 2,
+      inv_mul_le_iff₀ hN] at h1
+    exact h1.trans_eq (by ring)
+  exact ⟨fun a ↦ (hriesz a).1, hbes⟩
+
 /-- The transport estimate for sampling (p. 383–385). -/
 theorem exists_circle_transport_of_sampling {C : ℝ} (hC : 0 < C) :
     ∃ C' : ℝ, 0 < C' ∧ ∀ n : ℕ, 1 ≤ n → ∀ Λ : Finset Circle, IsCircleSamplingAt C n Λ →
@@ -617,40 +727,13 @@ theorem exists_circle_transport_of_sampling {C : ℝ} (hC : 0 < C) :
             circleMeasure ≤ ENNReal.ofReal (C' / √n) := by
   classical
   have := isProbabilityMeasure_circleMeasure
-  have hpi := Real.pi_pos
-  set A : ℝ := Real.pi / C with hAdef
-  set B : ℝ := 2 * Real.pi * C with hBdef
+  set A : ℝ := Real.pi / C
+  set B : ℝ := 2 * Real.pi * C
   have hA : 0 < A := by positivity
-  have hB : 0 < B := by positivity
   refine ⟨√(B / A) * √(4 * B), by positivity, fun n hn Λ hΛ ↦ ?_⟩
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
+  have : (0 : ℝ) < n := by exact_mod_cast hn
   have hN : (0 : ℝ) < n + 1 := by positivity
-  rw [isCircleSamplingAt_iff] at hΛ
-  have hbes : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
-      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2 := by
-    intro u
-    have h := (hΛ u).1
-    rw [div_mul_eq_mul_div, div_le_iff₀ hn0, inv_mul_le_iff₀ hC] at h
-    refine h.trans ?_
-    have : 0 ≤ B * ‖u‖ ^ 2 := by positivity
-    rw [hBdef] at this ⊢
-    nlinarith
-  have hfr : ∀ u : EuclideanSpace ℂ (Fin (n + 1)), A * ‖u‖ ^ 2 ≤
-      ∑ i : Λ, ‖inner ℂ (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) u‖ ^ 2 := by
-    intro u
-    simp only [inner_smul_left, norm_mul, RCLike.norm_conj, mul_pow, norm_sq_inv_sqrt]
-    rw [← Finset.mul_sum,
-      Finset.sum_coe_sort Λ fun z ↦ ‖inner ℂ (circleVector n z) u‖ ^ 2, le_inv_mul_iff₀ hN]
-    have h := (hΛ u).2
-    rw [div_mul_eq_mul_div, le_div_iff₀ hn0] at h
-    refine le_of_mul_le_mul_left (le_trans ?_ h) hC
-    have h1 : C * ((n + 1) * (A * ‖u‖ ^ 2)) = (n + 1) * Real.pi * ‖u‖ ^ 2 := by
-      rw [hAdef]
-      field_simp
-    have h2 : (n + 1 : ℝ) * Real.pi ≤ 2 * Real.pi * n := by nlinarith
-    rw [h1]
-    exact (mul_le_mul_of_nonneg_right h2 (sq_nonneg _)).trans_eq (by ring)
+  obtain ⟨hbes, hfr⟩ := bounds_of_sampling hC hn hΛ
   obtain ⟨g, c, hg, hgc, hc, hsum⟩ := (isCoherent_circleVector n).exists_plan_of_frame
     (x := fun i : Λ ↦ (i : Circle)) hA hfr
   set c' : Circle → ℝ := fun z ↦ if h : z ∈ Λ then c ⟨z, h⟩ else 0 with hc'
@@ -695,25 +778,15 @@ theorem exists_circle_transport_of_sampling {C : ℝ} (hC : 0 < C) :
   · rw [integral_finsetSum_measure fun z _ ↦ (hf.integrable_of_hasCompactSupport
         (.of_compactSpace f)).smul_measure ENNReal.ofReal_ne_top, Complex.re_sum]
     refine Finset.sum_congr rfl fun a ha ↦ ?_
-    rw [hwint a ha, integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (h0 a ha), smul_eq_mul,
-      Complex.re_mul_ofReal, Complex.ofReal_re, mul_comm]
+    rw [hwint a ha, integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (h0 a ha),
+      smul_eq_mul, Complex.re_mul_ofReal, Complex.ofReal_re, mul_comm]
   · simp only [hwsum, mul_one]
     rw [integral_complex_ofReal, Complex.ofReal_re]
-  have hcost : ∑ a ∈ Λ, ∫ y, dist a y * ‖w a y‖ ∂circleMeasure =
-      (n + 1 : ℝ)⁻¹ * ∑ i : Λ, ∫ y, dist (i : Circle) y *
-        ‖inner ℂ (g i) (circleVector n y) * inner ℂ (circleVector n y)
-          (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ∂circleMeasure := by
-    rw [← Finset.sum_coe_sort, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← integral_const_mul]
-    refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
-    have : ‖(n + 1 : ℂ)⁻¹‖ = (n + 1 : ℝ)⁻¹ := by
-      rw [norm_inv]
-      exact_mod_cast congrArg (·⁻¹) (Complex.norm_natCast (n + 1))
-    simp only [hwi]
-    rw [norm_mul, this, mul_left_comm]
-  rw [hcost]
-  refine (mul_le_mul_of_nonneg_left (sum_cost_le hg hbes) (by positivity)).trans ?_
+  refine (sum_cost_plan_le hg hbes hwi).trans ?_
+  have hc1 : ‖(n + 1 : ℂ)⁻¹‖ = (n + 1 : ℝ)⁻¹ := by
+    rw [norm_inv]
+    exact_mod_cast congrArg (·⁻¹) (Complex.norm_natCast (n + 1))
+  rw [hc1]
   have hcard : √(Λ.card / A) ≤ √(B / A) * √(n + 1) := by
     rw [← Real.sqrt_mul (by positivity), div_mul_eq_mul_div]
     exact Real.sqrt_le_sqrt (div_le_div_of_nonneg_right (card_le_of_bessel hbes) hA.le)
@@ -733,54 +806,15 @@ theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
           wasserstein dist (pointMeasure Λ.card Λ) β ≤ ENNReal.ofReal (C' / √Λ.card) := by
   classical
   have := isProbabilityMeasure_circleMeasure
-  have hpi := Real.pi_pos
-  set A : ℝ := (2 * Real.pi * C)⁻¹ with hAdef
-  set B : ℝ := C / (2 * Real.pi) with hBdef
+  set A : ℝ := (2 * Real.pi * C)⁻¹
+  set B : ℝ := C / (2 * Real.pi)
   have hA : 0 < A := by positivity
-  have hB : 0 < B := by positivity
   refine ⟨√(4 * B / A), by positivity, fun n Λ hne hΛ ↦ ?_⟩
-  have hN : (0 : ℝ) < n + 1 := by positivity
+  have : (0 : ℝ) < n + 1 := by positivity
   have hm : (0 : ℝ) < Λ.card := by exact_mod_cast hne.card_pos
-  rw [isCircleInterpolatingAt_iff] at hΛ
-  have hriesz : ∀ a : Λ → ℂ,
-      A * ∑ i, ‖a i‖ ^ 2 ≤
-          ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 ∧
-        ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 ≤
-          B * ∑ i, ‖a i‖ ^ 2 := by
-    intro a
-    set a' : Circle → ℂ := fun z ↦ if h : z ∈ Λ then a ⟨z, h⟩ else 0 with ha'
-    have haa : ∀ i : Λ, a' i = a i := fun i ↦ by simp [ha']
-    have h1 : ∑ i, ‖a i‖ ^ 2 = ∑ w ∈ Λ, ‖a' w‖ ^ 2 := by
-      rw [← Finset.sum_coe_sort Λ fun w ↦ ‖a' w‖ ^ 2]
-      simp only [haa]
-    have h2 : ‖∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ^ 2 =
-        (n + 1 : ℝ)⁻¹ * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2 := by
-      have : ∑ i : Λ, a i • (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) =
-          ((√(n + 1) : ℝ) : ℂ)⁻¹ • ∑ w ∈ Λ, a' w • circleVector n w := by
-        rw [← Finset.sum_coe_sort Λ fun w ↦ a' w • circleVector n w, Finset.smul_sum]
-        exact Finset.sum_congr rfl fun i _ ↦ by rw [haa, smul_comm]
-      rw [this, norm_smul, mul_pow, norm_sq_inv_sqrt]
-    have h3 := hΛ a'
-    have h4 : 2 * Real.pi / (n + 1) * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2 =
-        2 * Real.pi * ((n + 1 : ℝ)⁻¹ * ‖∑ w ∈ Λ, a' w • circleVector n w‖ ^ 2) := by ring
-    rw [h4, ← h1, ← h2] at h3
-    constructor
-    · rw [hAdef, mul_inv, mul_assoc, inv_mul_le_iff₀ (by positivity)]
-      exact h3.1
-    · rw [hBdef, div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm]
-      exact h3.2
-  have hbes : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
-      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2 := by
-    intro u
-    have h := (sum_norm_inner_sq_le_iff (x := fun i : Λ ↦
-      ((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i) hB.le).2 (fun a ↦ (hriesz a).2) u
-    simp only [inner_smul_left, norm_mul, RCLike.norm_conj, mul_pow, norm_sq_inv_sqrt] at h
-    rw [← Finset.mul_sum,
-      Finset.sum_coe_sort Λ fun z ↦ ‖inner ℂ (circleVector n z) u‖ ^ 2,
-      inv_mul_le_iff₀ hN] at h
-    exact h.trans_eq (by ring)
+  obtain ⟨hriesz, hbes⟩ := bounds_of_interpolating hC hΛ
   obtain ⟨g, q, hg, hgk, hq, hsum⟩ := (isCoherent_circleVector n).exists_plan_of_riesz
-    (x := fun i : Λ ↦ (i : Circle)) hA fun a ↦ (hriesz a).1
+    (x := fun i : Λ ↦ (i : Circle)) hA hriesz
   set w : Circle → Circle → ℂ := fun a y ↦ if h : a ∈ Λ then (Λ.card : ℂ)⁻¹ *
       (inner ℂ (g ⟨a, h⟩) (circleVector n y) *
         inner ℂ (circleVector n y) (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n a)) else 0 with hw
@@ -850,18 +884,8 @@ theorem exists_circle_transport_of_interpolating {C : ℝ} (hC : 0 < C) :
         ENNReal.ofReal_lt_top)]
     refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
     simp only [ENNReal.toReal_ofReal (hq0 y), smul_eq_mul, mul_comm]
-  have hcost : ∑ a ∈ Λ, ∫ y, dist a y * ‖w a y‖ ∂circleMeasure =
-      (Λ.card : ℝ)⁻¹ * ∑ i : Λ, ∫ y, dist (i : Circle) y *
-        ‖inner ℂ (g i) (circleVector n y) * inner ℂ (circleVector n y)
-          (((√(n + 1) : ℝ) : ℂ)⁻¹ • circleVector n i)‖ ∂circleMeasure := by
-    rw [← Finset.sum_coe_sort, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← integral_const_mul]
-    refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
-    simp only [hwi]
-    rw [norm_mul, norm_inv, Complex.norm_natCast, mul_left_comm]
-  rw [hcost]
-  refine (mul_le_mul_of_nonneg_left (sum_cost_le hg hbes) (by positivity)).trans_eq ?_
+  refine (sum_cost_plan_le hg hbes hwi).trans_eq ?_
+  rw [norm_inv, Complex.norm_natCast]
   have hs : (Λ.card : ℝ)⁻¹ * √Λ.card = (√Λ.card)⁻¹ := by
     rw [inv_mul_eq_div, Real.sqrt_div_self]
   rw [Real.sqrt_div' _ hA.le, Real.sqrt_div' _ hA.le, div_mul_eq_mul_div, ← mul_div_assoc,
@@ -970,7 +994,7 @@ theorem theorem3_3_interpolation {Z : ℕ → Finset Circle} (h : IsCircleInterp
         (nonpos_of_mul_nonpos_right h1 (inv_pos.2 hC)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
       rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _] at h2
       rw [← haa i]
-      simpa using h2 i i.2
+      simpa using h2 i i.property
     have := hli.fintype_card_le_finrank
     rwa [Fintype.card_coe, finrank_euclideanSpace_fin] at this
   refine ⟨hcard, ?_⟩
@@ -1003,7 +1027,7 @@ theorem theorem3_3_interpolation {Z : ℕ → Finset Circle} (h : IsCircleInterp
       exact lintegral_mono' hβ le_rfl
     have h2 : N⁻¹ * m * ENNReal.ofReal (C' / √m) ≤
         ENNReal.ofReal (C' / √((n + 1 : ℕ) : ℝ)) := by
-      have hmr : (0 : ℝ) < m := by exact_mod_cast hne.card_pos
+      have : (0 : ℝ) < m := by exact_mod_cast hne.card_pos
       have hNr : (0 : ℝ) < (n + 1 : ℕ) := by positivity
       rw [hN, ← ENNReal.ofReal_natCast (n + 1), ← ENNReal.ofReal_natCast m,
         ← ENNReal.ofReal_inv_of_pos hNr, ← ENNReal.ofReal_mul (by positivity),

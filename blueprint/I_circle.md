@@ -9,3 +9,11 @@
 The paper uses the separation of the points here and forgets a constant; the Bessel inequality is part of the definitions, so no separation is needed.
 **Transport.** Sampling: `∑|⟨κ_z,u⟩|² ≥ (2πn/(C(n+1)))‖u‖²`, `B = 2πC` (`∑|⟨Φ(z),u⟩|² ≤ 2πCn‖u‖²`), `m ≤ B(n+1)` (trace). `exists_plan_of_frame`, `wasserstein_le_of_plan`, `sum_integral_cost_le` with `d=dist`: `W ≤ (n+1)⁻¹√(m/A)√(4B) ≤ C'/√n`. Interpolation: `exists_plan_of_riesz`, `A = 1/(2πC)`, Bessel with `B = C/(2π)` from the right inequality (all `n`, also `0`); `W ≤ m⁻¹√(m/A)√(4B) = C'/√m`.
 **Theorem 3.3**: as Theorem 2.1. Interpolation: `(m/(n+1))·L·C'/√m ≤ LC'/√(n+1)`. `#Z(n) ≥ n+1`: a frame spans; `≤`: independence.
+
+## Implementation notes
+* `sum_integral_offDiagonal_le`: the bound `4B (n + 1)` for the sum over the points holds at each
+  `x`, so it is integrated as a constant; `integral_offDiagonal_circle` (proved with
+  `proposition3_4`) is not invoked there.
+* `integral_offDiagonal_circle`: the trace is computed from the matrices of `T_1`, `T_z`, `T_z̄` in
+  the basis of the monomials, which covers `n = 0` without a separate case.
+* `theorem3_3_sampling` needs the symmetry of `wasserstein dist` (a private lemma).
