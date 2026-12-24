@@ -32,3 +32,7 @@ All functions are continuous and bounded, `dS` is a probability: Fubini and inte
 ## Families
 `IsInterpolating.exists_shift`: `C` the constant, `l=1/C`, `B=2C`, `ε₀` from `exists_riesz_shift`, `ε=ε₀`. For `n≥1`: `N=⌊(1+ε)n⌋ ≥ n ≥ 1`, `k=N-n ≤ εn ≤ ε₀N`; `Z N` satisfies the hypothesis at level `N`, so the lower Riesz inequality `l/4` at level `n=N-k`. Upper inequality: `sum_norm_sq_le` (`B(N+1) ≤ 3B(n+1)`) and `sum_norm_inner_sq_le_iff`. Change `n+1` to `n` with factors ≤ 2.
 `IsSampling.exists_shift`: `N=⌈(1-ε)n⌉ ≥ 1`, `n=N+k`, `k ≤ εn ≤ (ε/(1-ε))N ≤ ε₀N` for `ε=ε₀/(1+ε₀)`. Lower frame inequality from `exists_frame_shift`; Bessel at level `n` from `of_le`.
+
+## Implementation notes
+* L1 and `exists_frame_shift` are in the module `StrictFrame`; `exists_riesz_shift` and the two families are in `Strict`.
+* `IsSampling.exists_shift` uses `of_le` with the constant `4B`.

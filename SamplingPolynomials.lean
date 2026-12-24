@@ -6,7 +6,10 @@ public import SamplingPolynomials.Frames
 public import SamplingPolynomials.Sphere
 public import SamplingPolynomials.Transport
 public import SamplingPolynomials.Sections
+public import SamplingPolynomials.Kernel
 public import SamplingPolynomials.Counting
+public import SamplingPolynomials.Separation
+public import SamplingPolynomials.StrictFrame
 public import SamplingPolynomials.Strict
 public import SamplingPolynomials.Main
 public import SamplingPolynomials.Density

@@ -8,8 +8,8 @@ Source: `literature/2018ECM.pdf` (authoritative, pages 373–387). The TeX of th
 | `B_frames.md` | `Frames` | Lemma 2.3, dual bases, transport plans (abstract part), p. 377–380 |
 | `C_transport.md` | `Transport` | p. 377, (2.2), duality of Kantorovich–Rubinstein, weak inequalities |
 | `D_sections.md` | `Sections` | p. 374–376: the spaces `Hₙ`, kernels, (2.1), numbers of points |
-| `E_counting.md` | `Counting` | p. 375–376: equivalent definitions, separation, reduction to separated families (quoted from Seip) |
-| `F_strict.md` | `Strict` | Section 2.1: change of the level (quoted from Gröchenig–Ortega-Cerdà–Romero) |
+| `E_counting.md` | `Kernel`, `Counting`, `Separation` | p. 375–376: equivalent definitions, separation, reduction to separated families (quoted from Seip) |
+| `F_strict.md` | `StrictFrame`, `Strict` | Section 2.1: change of the level (quoted from Gröchenig–Ortega-Cerdà–Romero) |
 | `G_main.md` | `Main` | Proposition 2.2, Theorem 2.1, no family is sampling and interpolating (p. 383) |
 | `H_density.md` | `Density` | Proposition 2.4 and its converse, p. 380–382 |
 | `I_circle.md` | `Toeplitz`, `Circle` | Section 3 |

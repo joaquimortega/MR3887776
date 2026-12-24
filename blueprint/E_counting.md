@@ -19,3 +19,9 @@
 `F(ζ')-F(ζ)c(ζ',ζ)ⁿ = (n+1)∫[c(ζ',u)ⁿ-(c(ζ',ζ)c(ζ,u))ⁿ]F(u)dS(u)`, `|aⁿ-bⁿ| ≤ n|a-b|max(|a|,|b|)^{n-1}` and `|a-b| = d(ζ',ζ)d(ζ,u)`. So `|F(ζ')| ≤ |F(ζ)| + (n+1)√n η∫d(ζ,u)(|c(ζ',u)|^{n-1}+|c(ζ,u)|^{n-1})|F(u)|dS(u)`; replace `d(ζ,u) ≤ d(ζ',u)+η/√n` in the first term.
 Square, Cauchy–Schwarz with weights, sum over `z∈Λ`. The sums over `z` of the terms with `ζ'=z` are bounded with `sum_error_le`; for those with `ζ=π(z)` each point of `Λ'` is repeated at most `M` times, `M = #(Λ∩D(ζ,1/√n)) ≤ eB'` (`sum_norm_coh_pow_le` at `l=⌊n/2⌋`: each point of the disc contributes at least a constant). Result: `∑_{z∈Λ}|F(z)|² ≤ 2M∑_{Λ'}|F|² + C₁η²(n+1)∫|F|²`, `C₁` depending only on `B`. With `∫|F|² ≤ (C/n)∑_Λ|F|²` choose `η` with `C₁η²(n+1)C/n ≤ 1/2`. The left inequality is inherited by subsets. Generation `n = 1`: `sum_error_le` needs `n ≤ 2(n-1)`, so take `Z' 1 = Z 1` (a finite set is separated) and the argument for `n ≥ 2`. All the details and constants: `reviews/rv2_sections_strict_density.md`.
 (Any other proof of this lemma with uniform constants is acceptable; the paper only quotes it.)
+
+## Implementation notes
+* Modules: helpers on `‖coh‖` in `Kernel`; `IsSampling.exists_separated` in `Separation`; the rest in `Counting`.
+* `exists_isBesselAt_of_separated`: disc radius `ρ = min(ε,1)/(2√n)`, constant `32e/min(ε,1)²`.
+* `IsInterpolating.isUniformlySeparated`: `δ = 1/(2C)`, from the lower Riesz inequality for two points (the same lemma serves `isInterpolating_iff_solves`).
+* `isInterpolating_iff_solves` (←): the constant is `max(4C, B)`; the upper inequality follows from the Bessel inequality through the Gram matrix (`sq_mul_integral_norm_sum_coh_le`).
