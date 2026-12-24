@@ -40,7 +40,10 @@
     "SamplingPolynomials.wasserstein_eq_iSup",
     "SamplingPolynomials.wasserstein_eq_complexWasserstein",
     "SamplingPolynomials.wasserstein_chord_eq_iSup",
-    "SamplingPolynomials.wasserstein_chord_eq_complexWasserstein"
+    "SamplingPolynomials.wasserstein_chord_eq_complexWasserstein",
+    "SamplingPolynomials.sum_integral_le_integral_offDiagonal",
+    "SamplingPolynomials.isInterpolatingAt_of_upperDensity_lt_one",
+    "SamplingPolynomials.isSamplingAt_of_one_lt_lowerDensity"
   ],
   "permitted_axioms": [
     "propext",
