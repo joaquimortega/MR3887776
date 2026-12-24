@@ -7,6 +7,7 @@ public import SamplingPolynomials.Sphere
 public import SamplingPolynomials.Transport
 public import SamplingPolynomials.Sections
 public import SamplingPolynomials.Kernel
+public import SamplingPolynomials.EntireGrowth
 public import SamplingPolynomials.Counting
 public import SamplingPolynomials.Separation
 public import SamplingPolynomials.StrictFrame
@@ -15,6 +16,7 @@ public import SamplingPolynomials.Main
 public import SamplingPolynomials.Density
 public import SamplingPolynomials.Toeplitz
 public import SamplingPolynomials.Circle
+public import SamplingPolynomials.WeightProfile
 public import SamplingPolynomials.Weight
 public import SamplingPolynomials.SufficiencyInterpolation
 public import SamplingPolynomials.SufficiencySampling
