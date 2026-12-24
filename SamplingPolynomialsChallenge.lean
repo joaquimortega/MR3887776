@@ -247,6 +247,13 @@ section Frame
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {ι : Type*}
 
+/-- The family `x` is a frame of `H` with bounds `A` and `B`. -/
+structure IsFrame (x : ι → H) (A B : ℝ) : Prop where
+  pos : 0 < A
+  summable : ∀ v, Summable fun i ↦ ‖inner ℂ (x i) v‖ ^ 2
+  le_tsum : ∀ v, A * ‖v‖ ^ 2 ≤ ∑' i, ‖inner ℂ (x i) v‖ ^ 2
+  tsum_le : ∀ v, ∑' i, ‖inner ℂ (x i) v‖ ^ 2 ≤ B * ‖v‖ ^ 2
+
 /-- `T` is the frame operator of `x`: `T v = ∑ ⟨v, xᵢ⟩ xᵢ`. -/
 @[expose] def IsFrameOperator (x : ι → H) (T : H →L[ℂ] H) : Prop :=
   ∀ v, HasSum (fun i ↦ inner ℂ (x i) v • x i) (T v)
@@ -376,6 +383,11 @@ namespace SamplingPolynomials
 section Frame
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {ι : Type*}
+
+/-- The frame operator of a frame of a Hilbert space exists and is bijective. -/
+theorem IsFrame.exists_isFrameOperator [CompleteSpace H] {x : ι → H} {A B : ℝ}
+    (hx : IsFrame x A B) : ∃ T : H →L[ℂ] H, IsFrameOperator x T ∧ Function.Bijective T := by
+  sorry
 
 /-- **Lemma 2.3.** If `T` is the frame operator of `x` and `y` is the dual frame, `T yᵢ = xᵢ`, then
 `⟨xᵢ, yᵢ⟩ ∈ [0, 1]`. (The frame inequalities are used only for the existence of `T` and `y`:
@@ -873,6 +885,12 @@ open MeasureTheory Set Filter Polynomial AnalysisToolkit
 open scoped ENNReal NNReal ComplexConjugate Topology
 
 namespace SamplingPolynomials
+
+variable {Λ : Finset ℂ} {δ B ρ : ℝ}
+
+variable {ρ₀ : ℝ}
+
+variable {n : ℕ} {s κ M σ MH : ℝ} {V : ℂ → ℝ} {p f : ℂ → ℂ}
 
 /-- **Section 2.1**: a uniformly separated family with `D⁻(Z) > 1` is sampling, from some generation
 on. (The density says nothing about a finite number of generations.) -/
