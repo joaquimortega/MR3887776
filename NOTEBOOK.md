@@ -34,6 +34,7 @@ J. Ortega-Cerdà, *Sampling and interpolating sequences in finite dimensional sp
 - **C-07, p. 379, sampling.** The estimate also uses `m_n ≤ Cn`, which follows from the left inequality of Definition 1.1.
 - **C-08.** In the formalization `𝒵(n)` is a finite set: there are no repeated points, and it can be empty.
 - **C-09, Proposition 2.4.** The family is said to be in `Ĉ`, but the definitions are for points of `ℂ`; the formalization has points of `ℂ`.
+- **C-10, end of Section 2.1.** The density conditions are for `n → ∞`, so they can give interpolation or sampling only for the generations `n ≥ n₀`. Lower density, not defined in the paper: `D⁻(𝒵) = liminf_{R→∞} liminf_{n→∞} inf_z #(𝒵(n)∩D(z,R/√n))/((n+1)S(D(z,R/√n)))`. The sufficiency is quoted from [16]; both proofs are written in `blueprint/J_sufficiency.md`.
 
 ## Changes in the proofs
 - **P-01, Section 2.1.** That `𝒵((1±ε)n)` is still interpolating or sampling is quoted from [11], where it is proved with weak limits of the families (Beurling's method). The proof here is different and stays in the spaces `H_n`: localization with the windows `|c(z,w)|^{2m}c(z,w)^k`, `c(z,w) = (1+zw̄)/(√(1+|z|²)√(1+|w|²))`, `m = θn`, `k = εn`, an average over `w`, and Schur's test. It gives explicit constants and all `n` at once (`blueprint/F_strict.md`).

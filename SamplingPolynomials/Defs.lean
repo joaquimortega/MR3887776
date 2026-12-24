@@ -137,6 +137,15 @@ the other order; see `NOTEBOOK.md`. -/
 def upperDensity (Z : ℕ → Finset ℂ) : ℝ≥0∞ :=
   limsup (fun R : ℝ ↦ limsup (fun n : ℕ ↦ discrepancy n (Z n) (R / √n)) atTop) atTop
 
+/-- The smallest quotient between the number of points of `Λ` in a disc of radius `ρ` and
+`(n + 1) S(D(z, ρ))`. -/
+def lowerDiscrepancy (n : ℕ) (Λ : Finset ℂ) (ρ : ℝ) : ℝ≥0∞ :=
+  ⨅ z : ℂ, (((Λ : Set ℂ) ∩ chordDisc z ρ).encard : ℝ≥0∞) / ((n + 1) * sphereMeasure (chordDisc z ρ))
+
+/-- The lower Beurling–Nyquist density `D⁻(Z)`, the analogue for sampling of `D⁺(Z)`. -/
+def lowerDensity (Z : ℕ → Finset ℂ) : ℝ≥0∞ :=
+  liminf (fun R : ℝ ↦ liminf (fun n : ℕ ↦ lowerDiscrepancy n (Z n) (R / √n)) atTop) atTop
+
 /-! ## The circle (Section 3) -/
 
 /-- The normalized Lebesgue measure `ν` on the circle `𝕋`. -/

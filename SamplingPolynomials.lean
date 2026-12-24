@@ -12,3 +12,6 @@ public import SamplingPolynomials.Main
 public import SamplingPolynomials.Density
 public import SamplingPolynomials.Toeplitz
 public import SamplingPolynomials.Circle
+public import SamplingPolynomials.Weight
+public import SamplingPolynomials.SufficiencyInterpolation
+public import SamplingPolynomials.SufficiencySampling

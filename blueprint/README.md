@@ -13,12 +13,15 @@ Source: `literature/2018ECM.pdf` (authoritative, pages 373–387). The TeX of th
 | `G_main.md` | `Main` | Proposition 2.2, Theorem 2.1, no family is sampling and interpolating (p. 383) |
 | `H_density.md` | `Density` | Proposition 2.4 and its converse, p. 380–382 |
 | `I_circle.md` | `Toeplitz`, `Circle` | Section 3 |
+| `J_sufficiency.md` | `Weight`, `SufficiencyInterpolation`, `SufficiencySampling` | last paragraph of Section 2.1 (quoted from Lev–Ortega-Cerdà) |
 
 ```
 Defs ─┬─ Chordal ─┬─ Transport ─────────────────┬─ Main ─ Density
       ├─ Frames ──┴─ Sections ─ Counting ─ Strict ┘
       └─ Toeplitz ─┐
 Frames, Transport ─┴─ Circle
+Sections ─ Weight ─┬─ SufficiencyInterpolation
+Counting ──────────┴─ SufficiencySampling
 ```
 
 No result from the literature is a hypothesis.
