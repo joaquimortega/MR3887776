@@ -21,19 +21,19 @@ All the results of the paper, with complete proofs: no `sorry`, no axioms beyond
 | Lemma 2.3: `⟨xₙ, yₙ⟩ ∈ [0,1]` for a frame and its dual frame; existence of the frame operator | `lemma2_3`, `IsFrame.exists_isFrameOperator` | `Frames.lean` |
 | Proposition 2.4, also with a strict inequality; `D⁺(𝒵) < 1` | `proposition2_4`, `proposition2_4_strict`, `IsInterpolating.upperDensity_lt_one` | `Density.lean` |
 | The other direction, p. 381–382 | `exists_transport_of_discs`, `exists_transport_of_upperDensity_lt_one` | `Density.lean` |
-| p. 383: the roots of unity are sampling and interpolating for `H_𝕋`; no family is both for `H_n` | `rootsFamily_isSampling_and_isInterpolating`, `not_isSampling_and_isInterpolating` | `Circle.lean`, `Main.lean` |
+| p. 383: the roots of unity are sampling and interpolating for `H_𝕋`; no family is both for `H_n` | `rootsFamily_isSampling_and_isInterpolating` (with `sum_rootsFamily`, `integral_rootsFamily`), `not_isSampling_and_isInterpolating` | `Circle.lean`, `Main.lean` |
 | Theorem 3.3 | `theorem3_3_sampling`, `theorem3_3_interpolation` | `Circle.lean` |
-| (3.1), from Bessel's inequality in place of the separation | `sum_integral_le_integral_offDiagonal` | `Circle.lean` |
+| (3.1), from Bessel's inequality in place of the separation; its right side, computed with Proposition 3.4 (p. 385) | `sum_integral_le_integral_offDiagonal`, `integral_offDiagonal_circle` | `Circle.lean` |
 | Proposition 3.4: `∬ \|f(x)-f(y)\|²\|K(x,y)\|² = Tr(2T_{\|f\|²} - T_fT_{f̄} - T_{f̄}T_f)`, `dim H < ∞` | `proposition3_4` | `Toeplitz.lean` |
-| Section 1: number of points; reformulation of the interpolation property | `IsSamplingAt.le_card`, `IsInterpolatingAt.card_le`, `isInterpolating_iff_solves` | `Sections.lean`, `Separation.lean` |
-| Section 2: the kernels, (2.1), the rotations | `scalarProduct_bergmanKernel`, `scalarProduct_normalizedKernel`, `norm_bergmanKernel_div`, `chord_mobius`, `measurePreserving_mobius`, `lintegral_comp_chord` | `Sections.lean`, `Chordal.lean` |
-| (2.2) and the duality of Kantorovich and Rubinstein, for compact metric spaces and for `ℂ` with the chordal distance | `wasserstein_eq_complexWasserstein`, `wasserstein_eq_iSup`, and the versions with `chord` | `Transport.lean` |
+| Section 1: number of points; reformulation of the interpolation property | `IsSamplingAt.le_card`, `IsInterpolatingAt.card_le`, `isInterpolating_iff_solves` | `Sections.lean`, `Counting.lean` |
+| Section 2: the kernels, (2.1), the rotations | `scalarProduct_bergmanKernel`, `scalarProduct_normalizedKernel`, `norm_bergmanKernel_div`, `chord_mobius`, `measurePreserving_mobius`, `lintegral_comp_chord`, `sphereMeasure_chordDisc` | `Sections.lean`, `Chordal.lean` |
+| (2.2) and the duality of Kantorovich and Rubinstein, for compact metric spaces and for `ℂ` with the chordal distance | `wasserstein_eq_complexWasserstein`, `wasserstein_eq_iSup`, `wasserstein_chord_eq_complexWasserstein`, `wasserstein_chord_eq_iSup` | `Transport.lean` |
 
 The results that the paper quotes from other papers are proved too:
 
 | Quoted result | Lean | File |
 |---|---|---|
-| p. 376: the two forms of separation; interpolating families are separated; a sampling family contains a separated one (Seip) | `isUniformlySeparated_iff`, `IsInterpolating.isUniformlySeparated`, `IsSampling.exists_separated` | `Separation.lean` |
+| p. 376: the two forms of separation; interpolating families are separated; a sampling family contains a separated one (Seip) | `isUniformlySeparated_iff`, `IsInterpolating.isUniformlySeparated`, `IsSampling.exists_separated` | `Counting.lean`, `Separation.lean` |
 | Section 2.1: `𝒵((1+ε)n)` is interpolating and `𝒵((1-ε)n)` is sampling, with integer parts (Gröchenig, Ortega-Cerdà, Romero) | `IsInterpolating.exists_shift`, `IsSampling.exists_shift` | `Strict.lean` |
 | Section 2.1: the strict density conditions are sufficient, for `n ≥ n₀` (Lev, Ortega-Cerdà) | `isInterpolatingAt_of_upperDensity_lt_one`, `isSamplingAt_of_one_lt_lowerDensity` | `SufficiencyInterpolation.lean`, `SufficiencySampling.lean` |
 
@@ -65,10 +65,10 @@ Not formalized: the history of the problem in the Introduction, and what the pap
 
 ## Checks
 
-- [comparator](https://github.com/leanprover/comparator) checks the @NTH@ main theorems. `SamplingPolynomialsChallenge.lean` states them with Mathlib only. See [`comparator/README.md`](comparator/README.md) and the log `comparator/last_run.log`.
+- [comparator](https://github.com/leanprover/comparator) checks the 43 main theorems. `SamplingPolynomialsChallenge.lean` states them with Mathlib only. See [`comparator/README.md`](comparator/README.md) and the log `comparator/last_run.log`.
 - `lake build` gives no warning (Mathlib standard linter set) and `#lint` finds nothing. See [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 - The axioms of all the theorems are `propext`, `Classical.choice` and `Quot.sound`.
-- `SamplingPolynomials/` has @NF@ files and about @NL@ lines.
+- `SamplingPolynomials/` has 21 files and about 10100 lines.
 
 ## Building
 

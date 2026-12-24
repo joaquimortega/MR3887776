@@ -886,9 +886,7 @@ open scoped ENNReal NNReal ComplexConjugate Topology
 
 namespace SamplingPolynomials
 
-variable {Λ : Finset ℂ} {δ B ρ : ℝ}
-
-variable {ρ₀ : ℝ}
+variable {Λ : Finset ℂ} {δ B ρ ρ₀ : ℝ}
 
 variable {n : ℕ} {s κ M σ MH : ℝ} {V : ℂ → ℝ} {p f : ℂ → ℂ}
 
