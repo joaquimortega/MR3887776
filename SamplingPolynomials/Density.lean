@@ -39,8 +39,8 @@ theorem IsInterpolating.upperDensity_lt_one {Z : ℕ → Finset ℂ} (h : IsInte
 
 /-- The transport plan of p. 381–382: if all the discs of radius `R / √n` have few points, then the
 points can be transported to a measure with small density. -/
-theorem exists_transport_of_discs {n : ℕ} {Λ : Finset ℂ} (hΛ : Λ.Nonempty) {R ε : ℝ} (hR : 0 < R)
-    (hRn : R ≤ √n) (h : ∀ z : ℂ, (((Λ : Set ℂ) ∩ chordDisc z (R / √n)).encard : ℝ≥0∞) ≤
+theorem exists_transport_of_discs {n : ℕ} (hn : 1 ≤ n) {Λ : Finset ℂ} (hΛ : Λ.Nonempty) {R ε : ℝ}
+    (hR : 0 < R) (h : ∀ z : ℂ, (((Λ : Set ℂ) ∩ chordDisc z (R / √n)).encard : ℝ≥0∞) ≤
       ENNReal.ofReal ((1 - ε) * (n + 1)) * sphereMeasure (chordDisc z (R / √n))) :
     ∃ μ : Measure ℂ, IsProbabilityMeasure μ ∧
       (Λ.card : ℝ≥0∞) • μ ≤ ENNReal.ofReal ((1 - ε) * (n + 1)) • sphereMeasure ∧

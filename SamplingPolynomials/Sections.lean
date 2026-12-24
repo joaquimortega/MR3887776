@@ -119,8 +119,8 @@ theorem IsSamplingAt.le_card {C : ℝ} {Λ : Finset ℂ} (h : IsSamplingAt C n �
   sorry
 
 /-- An interpolating set has at most `n + 1 = dim Hₙ` points (p. 375). -/
-theorem IsInterpolatingAt.card_le {C : ℝ} (hC : 0 < C) (hn : 1 ≤ n) {Λ : Finset ℂ}
-    (h : IsInterpolatingAt C n Λ) : Λ.card ≤ n + 1 := by
+theorem IsInterpolatingAt.card_le {C : ℝ} {Λ : Finset ℂ} (h : IsInterpolatingAt C n Λ) :
+    Λ.card ≤ n + 1 := by
   sorry
 
 end SamplingPolynomials

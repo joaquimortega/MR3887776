@@ -64,7 +64,7 @@ theorem integral_error_le {j : ℕ} (hj : n ≤ 2 * j) {P e : ℝ} (hP : 0 ≤ P
 
 /-- A Bessel inequality for `Hₙ` gives one for `Hₘ`, `m ≥ n`. -/
 theorem IsBesselAt.of_le (h : IsBesselAt B n Λ) {m : ℕ} (hm : n ≤ m) :
-    IsBesselAt (16 * B) m Λ := by
+    IsBesselAt (4 * B) m Λ := by
   sorry
 
 /-! ## Separation -/

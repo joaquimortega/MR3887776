@@ -58,10 +58,9 @@ theorem exists_transport_of_isSamplingAt {C : ℝ} (hC : 0 < C) :
   sorry
 
 /-- **Proposition 2.2, interpolation.** With `δ > 0` the statement holds for `n ≥ n₀`. -/
-theorem proposition2_2_interpolation {Z : ℕ → Finset ℂ} (h : IsInterpolating Z)
-    (hne : ∀ n : ℕ, 1 ≤ n → (Z n).Nonempty) :
+theorem proposition2_2_interpolation {Z : ℕ → Finset ℂ} (h : IsInterpolating Z) :
     (∀ n : ℕ, 1 ≤ n → (Z n).card ≤ n + 1) ∧
-      ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, ∃ β : Measure ℂ,
+      ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, (Z n).Nonempty → ∃ β : Measure ℂ,
         IsProbabilityMeasure β ∧
           ((Z n).card : ℝ≥0∞) • β ≤ ENNReal.ofReal ((1 - δ) * (n + 1)) • sphereMeasure ∧
             wasserstein chord (pointMeasure (Z n).card (Z n)) β ≤ ENNReal.ofReal (C / √n) := by
