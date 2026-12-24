@@ -626,9 +626,12 @@ private lemma exists_chord_lt_imp (x : ℂ) {δ : ℝ} (hδ : 0 < δ) :
   have h5 := mul_le_mul_of_nonneg_right h3 (norm_nonneg (x - y))
   linarith
 
-/-- The plane with the chordal distance, with its usual topology. -/
-@[reducible] private noncomputable def chordMetric : MetricSpace ℂ :=
-  MetricSpace.ofDistTopology chord (fun z ↦ chord_eq_zero_iff.2 rfl) chord_comm
+/-- The chordal distance is a metric that gives the usual topology of the plane. It is stated as an
+existence result so that the kernel does not unfold the metric in the theorems below. -/
+private lemma exists_metricSpace_chord : ∃ m : MetricSpace ℂ,
+    m.toUniformSpace.toTopologicalSpace = (inferInstance : TopologicalSpace ℂ) ∧
+      @dist ℂ m.toDist = chord :=
+  ⟨MetricSpace.ofDistTopology chord (fun z ↦ chord_eq_zero_iff.2 rfl) chord_comm
     (fun z u w ↦ chord_triangle z u w) (fun s ↦ by
       rw [Metric.isOpen_iff]
       constructor
@@ -640,7 +643,7 @@ private lemma exists_chord_lt_imp (x : ℂ) {δ : ℝ} (hδ : 0 < δ) :
         obtain ⟨ε, hε, hball⟩ := h x hx
         refine ⟨ε, hε, fun y hy ↦ hball y ((chord_le_norm x y).trans_lt ?_)⟩
         rwa [norm_sub_rev, ← dist_eq_norm])
-    (fun _ _ h ↦ chord_eq_zero_iff.1 h)
+    (fun _ _ h ↦ chord_eq_zero_iff.1 h), rfl, rfl⟩
 
 /-- The integrals of a function that is Lipschitz for the chordal distance are close if the
 measures are close (p. 378). -/
@@ -648,28 +651,37 @@ theorem lintegral_le_add_wasserstein_chord (μ ν : Measure ℂ) [IsProbabilityM
     [IsProbabilityMeasure ν] {f : ℂ → ℝ≥0} {L : ℝ≥0}
     (hf : ∀ z w, |(f z : ℝ) - f w| ≤ L * chord z w) :
     ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν + L * wasserstein chord μ ν := by
-  have hf' : @LipschitzWith ℂ ℝ≥0 chordMetric.toPseudoEMetricSpace _ L f :=
-    @LipschitzWith.of_dist_le_mul ℂ ℝ≥0 chordMetric.toPseudoMetricSpace _ L f fun z w ↦ by
-      rw [NNReal.dist_eq]
+  obtain ⟨m, hm, hd⟩ := exists_metricSpace_chord
+  have hB : @BorelSpace ℂ m.toUniformSpace.toTopologicalSpace _ := by rw [hm]; infer_instance
+  have hf' : @LipschitzWith ℂ ℝ≥0 m.toPseudoEMetricSpace _ L f :=
+    @LipschitzWith.of_dist_le_mul ℂ ℝ≥0 m.toPseudoMetricSpace _ L f fun z w ↦ by
+      rw [NNReal.dist_eq, hd]
       exact hf z w
-  exact @lintegral_le_add_wasserstein ℂ chordMetric _ _ μ ν _ _ f L hf'
+  rw [← hd]
+  exact @lintegral_le_add_wasserstein ℂ m _ hB μ ν _ _ f L hf'
 
 /-- It is enough to test `LiminfGE` with functions that are Lipschitz for the chordal distance. -/
 theorem liminfGE_of_chord {μs : ℕ → Measure ℂ} {μ : Measure ℂ}
     (h : ∀ (f : ℂ → ℝ≥0) (L : ℝ≥0), (∀ z w, |(f z : ℝ) - f w| ≤ L * chord z w) →
       (∃ B, ∀ x, f x ≤ B) → ∫⁻ x, f x ∂μ ≤ liminf (fun n ↦ ∫⁻ x, f x ∂μs n) atTop) :
     LiminfGE μs μ := by
-  refine @liminfGE_of_lipschitz ℂ chordMetric _ _ μs μ fun f ⟨L, hf⟩ hB ↦ h f L (fun z w ↦ ?_) hB
-  rw [← NNReal.dist_eq]
-  exact @LipschitzWith.dist_le_mul ℂ ℝ≥0 chordMetric.toPseudoMetricSpace _ L f hf z w
+  obtain ⟨m, hm, hd⟩ := exists_metricSpace_chord
+  have hB : @BorelSpace ℂ m.toUniformSpace.toTopologicalSpace _ := by rw [hm]; infer_instance
+  have key := @liminfGE_of_lipschitz ℂ m _ hB μs μ fun f ⟨L, hf⟩ hb ↦ h f L (fun z w ↦ by
+    rw [← NNReal.dist_eq, ← hd]
+    exact @LipschitzWith.dist_le_mul ℂ ℝ≥0 m.toPseudoMetricSpace _ L f hf z w) hb
+  rwa [hm] at key
 
 /-- It is enough to test `LimsupLE` with functions that are Lipschitz for the chordal distance. -/
 theorem limsupLE_of_chord {μs : ℕ → Measure ℂ} {μ : Measure ℂ} [IsFiniteMeasure μ]
     (h : ∀ (f : ℂ → ℝ≥0) (L : ℝ≥0), (∀ z w, |(f z : ℝ) - f w| ≤ L * chord z w) →
       (∃ B, ∀ x, f x ≤ B) → limsup (fun n ↦ ∫⁻ x, f x ∂μs n) atTop ≤ ∫⁻ x, f x ∂μ) :
     LimsupLE μs μ := by
-  refine @limsupLE_of_lipschitz ℂ chordMetric _ _ μs μ _ fun f ⟨L, hf⟩ hB ↦ h f L (fun z w ↦ ?_) hB
-  rw [← NNReal.dist_eq]
-  exact @LipschitzWith.dist_le_mul ℂ ℝ≥0 chordMetric.toPseudoMetricSpace _ L f hf z w
+  obtain ⟨m, hm, hd⟩ := exists_metricSpace_chord
+  have hB : @BorelSpace ℂ m.toUniformSpace.toTopologicalSpace _ := by rw [hm]; infer_instance
+  have key := @limsupLE_of_lipschitz ℂ m _ hB μs μ _ fun f ⟨L, hf⟩ hb ↦ h f L (fun z w ↦ by
+    rw [← NNReal.dist_eq, ← hd]
+    exact @LipschitzWith.dist_le_mul ℂ ℝ≥0 m.toPseudoMetricSpace _ L f hf z w) hb
+  rwa [hm] at key
 
 end SamplingPolynomials
