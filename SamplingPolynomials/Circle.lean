@@ -509,59 +509,101 @@ theorem integral_offDiagonal_circle (n : ℕ) :
   rw [hI] at h
   exact_mod_cast h
 
-/-- The discretization (3.1): the sum over the points is bounded by the integral. The Bessel
+/-- Bessel's inequality for polynomials with one degree more: `q = r + c z ^ (n + 1)`, and
+`z ^ (n + 1)` has the same modulus as `z ^ n`. -/
+private theorem sum_norm_inner_succ_le {n : ℕ} {Λ : Finset Circle} {B : ℝ}
+    (h : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2)
+    (v : EuclideanSpace ℂ (Fin (n + 2))) :
+    ∑ z ∈ Λ, ‖inner ℂ (circleVector (n + 1) z) v‖ ^ 2 ≤ 2 * (B * (n + 1)) * ‖v‖ ^ 2 := by
+  set r : EuclideanSpace ℂ (Fin (n + 1)) := WithLp.toLp 2 fun k ↦ v k.castSucc with hr
+  set t : EuclideanSpace ℂ (Fin (n + 1)) := EuclideanSpace.single (Fin.last n) (v (Fin.last _))
+    with ht
+  have hv : ‖v‖ ^ 2 = ‖r‖ ^ 2 + ‖t‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_castSucc]
+    simp [hr, ht]
+  have hpt : ∀ z : Circle, ‖inner ℂ (circleVector (n + 1) z) v‖ ^ 2 ≤
+      2 * ‖inner ℂ (circleVector n z) r‖ ^ 2 + 2 * ‖inner ℂ (circleVector n z) t‖ ^ 2 := by
+    intro z
+    have h1 : inner ℂ (circleVector (n + 1) z) v =
+        inner ℂ (circleVector n z) r + z * inner ℂ (circleVector n z) t := by
+      have h2 : inner ℂ (circleVector n z) t = (z : ℂ) ^ n * v (Fin.last _) := by
+        simp [ht, EuclideanSpace.inner_single_right, circleVector, mul_comm]
+      rw [inner_circleVector_left, inner_circleVector_left, h2, Fin.sum_univ_castSucc]
+      simp [hr, pow_succ']
+      ring
+    have h3 := norm_add_le (inner ℂ (circleVector n z) r) (z * inner ℂ (circleVector n z) t)
+    rw [← h1, norm_mul, Circle.norm_coe, one_mul] at h3
+    nlinarith [sq_nonneg (‖inner ℂ (circleVector n z) r‖ - ‖inner ℂ (circleVector n z) t‖),
+      norm_nonneg (inner ℂ (circleVector (n + 1) z) v)]
+  refine (Finset.sum_le_sum fun z _ ↦ hpt z).trans ?_
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hv]
+  linarith [h r, h t]
+
+/-- The discretization (3.1): the sum over the points is bounded by the double integral. The Bessel
 inequality takes the place of the separation. -/
+theorem sum_integral_le_integral_offDiagonal {n : ℕ} {Λ : Finset Circle} {B : ℝ}
+    (h : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
+      ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2) :
+    ∑ z ∈ Λ, ∫ x, ‖(z : ℂ) - x‖ ^ 2 *
+        ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1) ∂circleMeasure ≤
+      2 * B * ∫ x, ∫ y, ‖(x : ℂ) - y‖ ^ 2 *
+        ‖inner ℂ (circleVector n x) (circleVector n y)‖ ^ 2 ∂circleMeasure ∂circleMeasure := by
+  have := isProbabilityMeasure_circleMeasure
+  have hn : (0 : ℝ) < n + 1 := by positivity
+  -- for each `x` the function `(y - x) K(y, x)` is a polynomial of degree `n + 1`
+  have hv : ∀ x : Circle, ∃ v : EuclideanSpace ℂ (Fin (n + 2)), ∀ y : Circle,
+      inner ℂ (circleVector (n + 1) y) v =
+        (y - x) * inner ℂ (circleVector n y) (circleVector n x) := by
+    intro x
+    obtain ⟨v, hv⟩ := exists_vector_eval (n + 1)
+      (p := (X - C (x : ℂ)) * ∑ k ∈ Finset.range (n + 1), C (conj (x : ℂ) ^ k) * X ^ k) (by
+        refine natDegree_mul_le.trans ?_
+        rw [natDegree_X_sub_C, add_comm]
+        exact Nat.add_le_add_right (natDegree_sum_le_of_forall_le _ _ fun k hk ↦
+          (natDegree_C_mul_X_pow_le _ _).trans (Finset.mem_range_succ_iff.1 hk)) 1)
+    refine ⟨v, fun y ↦ (hv y).trans ?_⟩
+    rw [inner_circleVector, eval_mul, eval_finsetSum]
+    simp [mul_pow, mul_comm]
+  have hc : Continuous fun p : Circle × Circle ↦ ‖(p.1 : ℂ) - p.2‖ ^ 2 *
+      ‖inner ℂ (circleVector n p.1) (circleVector n p.2)‖ ^ 2 := by
+    have := continuous_circleVector n
+    fun_prop
+  have hpt : ∀ x : Circle, ∑ z ∈ Λ, ‖(z : ℂ) - x‖ ^ 2 *
+      ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1) ≤
+        2 * B * ∫ y, ‖(x : ℂ) - y‖ ^ 2 *
+          ‖inner ℂ (circleVector n x) (circleVector n y)‖ ^ 2 ∂circleMeasure := by
+    intro x
+    obtain ⟨v, hv⟩ := hv x
+    have h1 := sum_norm_inner_succ_le h v
+    rw [← (isCoherent_circleVector (n + 1)).integral_norm_sq v] at h1
+    simp only [hv, norm_mul, mul_pow] at h1
+    rw [← Finset.sum_div, div_le_iff₀ hn]
+    have hs : ∀ y, ‖inner ℂ (circleVector n x) (circleVector n y)‖ =
+        ‖inner ℂ (circleVector n y) (circleVector n x)‖ := fun y ↦ norm_inner_symm _ _
+    simp only [norm_sub_rev (x : ℂ), hs]
+    linarith
+  have hint : ∀ z : Circle, Integrable (fun x : Circle ↦
+      ‖(z : ℂ) - x‖ ^ 2 * ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1))
+      circleMeasure := fun z ↦ by
+    have := continuous_circleVector n
+    exact (by fun_prop : Continuous _).integrable_of_hasCompactSupport (.of_compactSpace _)
+  rw [← integral_finsetSum _ fun z _ ↦ hint z, ← integral_const_mul]
+  have hc' : Continuous fun x : Circle ↦ ∫ y, ‖(x : ℂ) - y‖ ^ 2 *
+      ‖inner ℂ (circleVector n x) (circleVector n y)‖ ^ 2 ∂circleMeasure := by
+    simpa only [Measure.restrict_univ] using continuous_parametric_integral_of_continuous
+      (μ := circleMeasure) (f := fun x y : Circle ↦ ‖(x : ℂ) - y‖ ^ 2 *
+        ‖inner ℂ (circleVector n x) (circleVector n y)‖ ^ 2) hc isCompact_univ
+  exact integral_mono (integrable_finsetSum _ fun z _ ↦ hint z)
+    ((hc'.const_mul _).integrable_of_hasCompactSupport (.of_compactSpace _)) hpt
+
+/-- The estimate (3.1) with the value of the double integral, that is, with Proposition 3.4. -/
 theorem sum_integral_offDiagonal_le {n : ℕ} {Λ : Finset Circle} {B : ℝ}
     (h : ∀ u : EuclideanSpace ℂ (Fin (n + 1)),
       ∑ z ∈ Λ, ‖inner ℂ (circleVector n z) u‖ ^ 2 ≤ B * (n + 1) * ‖u‖ ^ 2) :
     ∑ z ∈ Λ, ∫ x, ‖(z : ℂ) - x‖ ^ 2 *
-        ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1) ∂circleMeasure ≤ 4 * B := by
-  have := isProbabilityMeasure_circleMeasure
-  have hc : ∀ z : Circle, Continuous fun x : Circle ↦
-      ‖(z : ℂ) - x‖ ^ 2 * ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1) :=
-    fun z ↦ (((by fun_prop : Continuous fun x : Circle ↦ ‖(z : ℂ) - x‖ ^ 2)).mul
-      (((continuous_circleVector n).inner continuous_const).norm.pow 2)).div_const _
-  have hint : ∀ z : Circle, Integrable (fun x : Circle ↦
-      ‖(z : ℂ) - x‖ ^ 2 * ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1))
-      circleMeasure := fun z ↦ (hc z).integrable_of_hasCompactSupport (.of_compactSpace _)
-  rw [← integral_finsetSum _ fun z _ ↦ hint z]
-  refine (integral_mono (integrable_finsetSum _ fun z _ ↦ hint z) (integrable_const (4 * B))
-    fun x ↦ ?_).trans_eq (by simp)
-  have hn : (0 : ℝ) < n + 1 := by positivity
-  rw [← Finset.sum_div, div_le_iff₀ hn]
-  -- the two functions `yⁿ x̄ⁿ` and `x` of `H_𝕋`
-  set u₁ : EuclideanSpace ℂ (Fin (n + 1)) :=
-    EuclideanSpace.single (Fin.last n) (conj (x : ℂ) ^ n) with hu₁
-  set u₂ : EuclideanSpace ℂ (Fin (n + 1)) := EuclideanSpace.single 0 (x : ℂ) with hu₂
-  have hpt : ∀ z : Circle, ‖(z : ℂ) - x‖ ^ 2 *
-      ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 ≤
-        2 * ‖inner ℂ (circleVector n z) u₁‖ ^ 2 + 2 * ‖inner ℂ (circleVector n z) u₂‖ ^ 2 := by
-    intro z
-    have h1 : ‖inner ℂ (circleVector n z) u₁‖ = 1 := by
-      simp [hu₁, EuclideanSpace.inner_single_right, circleVector]
-    have h2 : ‖inner ℂ (circleVector n z) u₂‖ = 1 := by
-      simp [hu₂, EuclideanSpace.inner_single_right, circleVector]
-    have hz : (z : ℂ) * conj (z : ℂ) = 1 := by
-      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, Circle.norm_coe]
-      simp
-    have h3 : ‖(z : ℂ) - x‖ = ‖1 - (x : ℂ) * conj (z : ℂ)‖ := by
-      have : (z : ℂ) - x = z * (1 - (x : ℂ) * conj (z : ℂ)) := by linear_combination (x : ℂ) * hz
-      rw [this, norm_mul, Circle.norm_coe, one_mul]
-    have h4 : ‖(z : ℂ) - x‖ * ‖inner ℂ (circleVector n x) (circleVector n z)‖ ≤ 2 := by
-      rw [inner_circleVector, h3, ← norm_mul, mul_neg_geom_sum]
-      refine (norm_sub_le _ _).trans_eq ?_
-      simp [one_add_one_eq_two]
-    rw [h1, h2, ← mul_pow]
-    exact (pow_le_pow_left₀ (by positivity) h4 2).trans_eq (by norm_num)
-  have h1 : ‖u₁‖ = 1 := by simp [hu₁]
-  have h2 : ‖u₂‖ = 1 := by simp [hu₂]
-  have hb₁ := h u₁
-  have hb₂ := h u₂
-  rw [h1, one_pow, mul_one] at hb₁
-  rw [h2, one_pow, mul_one] at hb₂
-  refine (Finset.sum_le_sum fun z _ ↦ hpt z).trans ?_
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-  linarith
+        ‖inner ℂ (circleVector n x) (circleVector n z)‖ ^ 2 / (n + 1) ∂circleMeasure ≤ 4 * B :=
+  (sum_integral_le_integral_offDiagonal h).trans_eq (by rw [integral_offDiagonal_circle]; ring)
 
 /-- A Bessel family of kernels has at most `B (n + 1)` points (the trace). -/
 private theorem card_le_of_bessel {n : ℕ} {Λ : Finset Circle} {B : ℝ}
